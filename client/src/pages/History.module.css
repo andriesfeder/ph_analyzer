@@ -1,0 +1,127 @@
+.container {
+  flex: 1;
+  min-height: calc(100vh - 60px);
+}
+
+.content {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.clearButton {
+  font-size: 14px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.historyItem {
+  position: relative;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.historyItem:hover {
+  transform: translateY(-1px);
+}
+
+.itemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.timestamp {
+  font-size: 14px;
+}
+
+.disorderText {
+  font-weight: 500;
+  margin-bottom: var(--spacing-md);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 60px;
+}
+
+.valuesRow {
+  display: flex;
+  gap: var(--spacing-xl);
+}
+
+.valueItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.valueNumber {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.itemActions {
+  position: absolute;
+  right: var(--spacing-lg);
+  bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.deleteButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xs);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.emptyContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-4xl) var(--spacing-xl);
+  text-align: center;
+  min-height: 50vh;
+}
+
+.emptyTitle {
+  margin-top: var(--spacing-md);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.emptyText {
+  font-size: 14px;
+  max-width: 280px;
+}

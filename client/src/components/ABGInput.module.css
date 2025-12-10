@@ -1,0 +1,70 @@
+.container {
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  transition: border-color 0.15s;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.optionalTag {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.inputRow {
+  display: flex;
+  align-items: baseline;
+}
+
+.input {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  padding: var(--spacing-xs) 0;
+  background: transparent;
+  border: none;
+  min-width: 0;
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.unit {
+  margin-left: var(--spacing-sm);
+  font-size: 14px;
+}
+
+.rangeRow {
+  margin-top: var(--spacing-xs);
+}
+
+.range {
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+.error {
+  display: block;
+  margin-top: var(--spacing-xs);
+  font-size: 14px;
+}

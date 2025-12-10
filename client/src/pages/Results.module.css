@@ -1,0 +1,220 @@
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 60px);
+}
+
+.content {
+  flex: 1;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  padding-bottom: calc(var(--button-height) * 2 + var(--spacing-4xl) + var(--spacing-md));
+  width: 100%;
+  position: relative;
+}
+
+.shareButton {
+  position: absolute;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+}
+
+.iconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.iconButton:hover {
+  background: var(--background-default);
+}
+
+.primaryCard {
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.disorderTitle {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+  color: var(--text);
+}
+
+.phRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.phContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.phLabel {
+  font-size: 14px;
+}
+
+.phValue {
+  font-size: 36px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.resultRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.valueRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.valueRow:last-child {
+  border-bottom: none;
+}
+
+.valueLabel {
+  font-size: 14px;
+}
+
+.valueContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.valueText {
+  font-size: 18px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.valueUnit {
+  font-size: 14px;
+}
+
+.anionGapHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.anionGapValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+
+.agNumber {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.agRange {
+  margin-bottom: var(--spacing-md);
+}
+
+.agInterpretation {
+  line-height: 1.5;
+  margin-bottom: var(--spacing-md);
+}
+
+.causesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.causesHeader {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xs);
+}
+
+.causeItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 14px;
+}
+
+.causeBullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.deltaRatioRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.deltaItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.deltaValue {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.deltaInterpretation {
+  line-height: 1.5;
+}
+
+.additionalDisorder {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+.interpretation {
+  line-height: 1.6;
+}
+
+.buttonContainer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--spacing-lg);
+  padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, var(--background-root) 20%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.buttonContainer > button {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+}
