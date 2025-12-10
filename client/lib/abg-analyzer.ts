@@ -24,12 +24,6 @@ export interface DeltaRatioResult {
   additionalDisorder: string | null;
 }
 
-export interface DifferentialDiagnosis {
-  condition: string;
-  likelihood: "high" | "moderate" | "low";
-  description: string;
-}
-
 export interface ABGResult {
   pH: number;
   paCO2: number;
@@ -47,7 +41,6 @@ export interface ABGResult {
   oxygenStatus: "normal" | "hypoxemia" | "severe_hypoxemia";
   anionGap?: AnionGapResult;
   deltaRatio?: DeltaRatioResult;
-  differentials: DifferentialDiagnosis[];
 }
 
 export const NORMAL_RANGES = {
@@ -161,56 +154,6 @@ export function calculateDeltaRatio(anionGap: number, hco3: number): DeltaRatioR
   };
 }
 
-export function getDifferentialDiagnosis(result: Partial<ABGResult>): DifferentialDiagnosis[] {
-  const differentials: DifferentialDiagnosis[] = [];
-  
-  if (result.status === "acidosis" && result.primaryType === "metabolic") {
-    if (result.anionGap?.isElevated) {
-      differentials.push(
-        { condition: "Diabetic Ketoacidosis", likelihood: "high", description: "Check glucose, ketones, insulin history" },
-        { condition: "Lactic Acidosis", likelihood: "high", description: "Check lactate, perfusion status, sepsis workup" },
-        { condition: "Uremic Acidosis", likelihood: "moderate", description: "Check BUN, creatinine, GFR" },
-        { condition: "Toxic Ingestion", likelihood: "moderate", description: "Consider methanol, ethylene glycol, salicylate levels" }
-      );
-    } else {
-      differentials.push(
-        { condition: "Diarrhea", likelihood: "high", description: "GI fluid losses, check stool output" },
-        { condition: "Renal Tubular Acidosis", likelihood: "moderate", description: "Check urine pH, potassium levels" },
-        { condition: "Hyperchloremic Acidosis", likelihood: "moderate", description: "Saline infusion, carbonic anhydrase inhibitors" }
-      );
-    }
-  } else if (result.status === "acidosis" && result.primaryType === "respiratory") {
-    differentials.push(
-      { condition: "COPD Exacerbation", likelihood: "high", description: "Check chest X-ray, bronchodilator response" },
-      { condition: "Acute Asthma", likelihood: "moderate", description: "Check peak flow, wheezing, bronchodilator response" },
-      { condition: "Opioid/Sedative Overdose", likelihood: "moderate", description: "Check pupil size, naloxone response" },
-      { condition: "Neuromuscular Disease", likelihood: "low", description: "Check for weakness, respiratory muscle function" }
-    );
-  } else if (result.status === "alkalosis" && result.primaryType === "metabolic") {
-    differentials.push(
-      { condition: "Vomiting/NG Suction", likelihood: "high", description: "GI losses, check volume status" },
-      { condition: "Diuretic Use", likelihood: "high", description: "Check potassium, medication history" },
-      { condition: "Hypokalemia", likelihood: "moderate", description: "Check serum potassium, ECG" },
-      { condition: "Hyperaldosteronism", likelihood: "low", description: "Check aldosterone, renin levels" }
-    );
-  } else if (result.status === "alkalosis" && result.primaryType === "respiratory") {
-    differentials.push(
-      { condition: "Anxiety/Hyperventilation", likelihood: "high", description: "Assess psychological state, breathing pattern" },
-      { condition: "Pulmonary Embolism", likelihood: "moderate", description: "Check D-dimer, CT angiography" },
-      { condition: "Early Sepsis", likelihood: "moderate", description: "Check WBC, cultures, lactate" },
-      { condition: "High Altitude", likelihood: "low", description: "Check altitude, acclimatization history" }
-    );
-  }
-  
-  if (result.oxygenStatus === "severe_hypoxemia") {
-    differentials.unshift(
-      { condition: "Acute Respiratory Failure", likelihood: "high", description: "Urgent assessment for intubation, supplemental O2" }
-    );
-  }
-  
-  return differentials;
-}
-
 export function analyzeABG(values: ABGValues): ABGResult {
   const { pH, paCO2, hco3, paO2, sodium, chloride, albumin } = values;
 
@@ -241,7 +184,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
         : " Mild hypoxemia is noted (PaO2 < 80 mmHg).";
     }
     
-    const baseResult: ABGResult = { 
+    return { 
       ...values, 
       primaryDisorder, 
       primaryType, 
@@ -250,10 +193,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
       interpretation, 
       status, 
       oxygenStatus,
-      differentials: []
     };
-    baseResult.differentials = getDifferentialDiagnosis(baseResult);
-    return baseResult;
   }
 
   if (pHStatus === "low") {
@@ -401,7 +341,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
     }
   }
 
-  const result: ABGResult = {
+  return {
     ...values,
     primaryDisorder: primaryDisorder || "Unable to Classify",
     primaryType,
@@ -412,12 +352,68 @@ export function analyzeABG(values: ABGValues): ABGResult {
     oxygenStatus,
     anionGap: anionGapResult,
     deltaRatio: deltaRatioResult,
-    differentials: [],
   };
-  
-  result.differentials = getDifferentialDiagnosis(result);
+}
 
-  return result;
+export function generateEMRText(result: ABGResult): string {
+  const date = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  let emrText = `ABG ANALYSIS - ${date}
+========================================
+
+ARTERIAL BLOOD GAS VALUES:
+  pH:     ${result.pH.toFixed(2)}
+  PaCO2:  ${result.paCO2} mmHg
+  HCO3:   ${result.hco3} mEq/L
+  PaO2:   ${result.paO2} mmHg`;
+
+  if (result.sodium !== undefined) {
+    emrText += `
+  Na:     ${result.sodium} mEq/L`;
+  }
+  if (result.chloride !== undefined) {
+    emrText += `
+  Cl:     ${result.chloride} mEq/L`;
+  }
+
+  emrText += `
+
+ASSESSMENT:
+  Primary Disorder: ${result.primaryDisorder}
+  Type: ${result.primaryType.charAt(0).toUpperCase() + result.primaryType.slice(1)}
+  Status: ${result.status.charAt(0).toUpperCase() + result.status.slice(1)}
+  Compensation: ${result.compensation === "n/a" ? "N/A" : result.compensation.charAt(0).toUpperCase() + result.compensation.slice(1)}`;
+
+  if (result.anionGap) {
+    emrText += `
+  Anion Gap: ${result.anionGap.correctedAnionGap.toFixed(1)} mEq/L (${result.anionGap.isElevated ? "Elevated" : "Normal"})`;
+  }
+
+  if (result.deltaRatio) {
+    emrText += `
+  Delta-Delta Ratio: ${result.deltaRatio.ratio.toFixed(2)}`;
+  }
+
+  if (result.oxygenStatus !== "normal") {
+    emrText += `
+  Oxygenation: ${result.oxygenStatus === "severe_hypoxemia" ? "Severe Hypoxemia" : "Hypoxemia"}`;
+  }
+
+  emrText += `
+
+INTERPRETATION:
+${result.interpretation}
+
+========================================
+Generated by ABG Analyzer`;
+
+  return emrText;
 }
 
 export function validateABGValues(values: Partial<ABGValues>): { valid: boolean; errors: Record<string, string> } {
