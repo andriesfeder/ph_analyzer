@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Pressable, Platform } from "react-native";
+import { View, StyleSheet, Pressable, Platform, ScrollView } from "react-native";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -17,6 +17,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { ABGInput } from "@/components/ABGInput";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
+import { useResponsive } from "@/hooks/useResponsive";
 import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { analyzeABG, validateABGValues } from "@/lib/abg-analyzer";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -31,6 +32,7 @@ export default function CalculatorScreen() {
   const headerHeight = useHeaderHeight();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
+  const { isWeb, isDesktop, isTablet, maxContentWidth, containerPadding } = useResponsive();
 
   const [pH, setPH] = useState("");
   const [paCO2, setPaCO2] = useState("");
@@ -108,160 +110,269 @@ export default function CalculatorScreen() {
 
   const hasAllValues = pH.length > 0 && paCO2.length > 0 && hco3.length > 0 && paO2.length > 0;
 
+  const ScrollComponent = isWeb ? ScrollView : KeyboardAwareScrollViewCompat;
+
+  const contentStyle = maxContentWidth ? { 
+    maxWidth: maxContentWidth, 
+    width: "100%" as const,
+    alignSelf: "center" as const,
+  } : {};
+
   return (
     <ThemedView style={styles.container}>
-      <KeyboardAwareScrollViewCompat
+      <ScrollComponent
         contentContainerStyle={[
           styles.scrollContent,
           {
             paddingTop: headerHeight + Spacing.xl,
             paddingBottom: insets.bottom + Spacing.buttonHeight + Spacing["4xl"],
+            paddingHorizontal: containerPadding,
           },
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <ThemedText type="h3">Enter ABG Values</ThemedText>
-          <View style={styles.headerActions}>
-            <Pressable onPress={() => navigation.navigate("History")} hitSlop={12} style={styles.headerButton}>
-              <Feather name="clock" size={18} color={theme.primary} />
-            </Pressable>
-            <Pressable onPress={clearAll} hitSlop={12}>
-              <ThemedText type="small" style={{ color: theme.primary }}>
-                Clear
-              </ThemedText>
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={styles.inputsContainer}>
-          <ABGInput
-            label="pH"
-            value={pH}
-            onChangeText={setPH}
-            unit=""
-            normalRange="7.35 - 7.45"
-            paramKey="pH"
-            error={errors.pH}
-            placeholder="7.40"
-          />
-          <ABGInput
-            label="PaCO2"
-            value={paCO2}
-            onChangeText={setPaCO2}
-            unit="mmHg"
-            normalRange="35 - 45"
-            paramKey="paCO2"
-            error={errors.paCO2}
-            placeholder="40"
-          />
-          <ABGInput
-            label="HCO3 (Bicarbonate)"
-            value={hco3}
-            onChangeText={setHCO3}
-            unit="mEq/L"
-            normalRange="22 - 26"
-            paramKey="hco3"
-            error={errors.hco3}
-            placeholder="24"
-          />
-          <ABGInput
-            label="PaO2"
-            value={paO2}
-            onChangeText={setPaO2}
-            unit="mmHg"
-            normalRange="80 - 100"
-            paramKey="paO2"
-            error={errors.paO2}
-            placeholder="95"
-          />
-        </View>
-
-        <Pressable
-          onPress={toggleElectrolytes}
-          style={[styles.electrolytesToggle, { borderColor: theme.border }]}
-        >
-          <View style={styles.electrolytesHeader}>
-            <View style={styles.electrolytesInfo}>
-              <Feather name="plus-circle" size={18} color={theme.primary} />
-              <ThemedText type="body" style={{ fontWeight: "500" }}>
-                Electrolytes for Anion Gap
-              </ThemedText>
+        <View style={contentStyle}>
+          <View style={styles.header}>
+            <ThemedText type="h3">Enter ABG Values</ThemedText>
+            <View style={styles.headerActions}>
+              <Pressable onPress={() => navigation.navigate("History")} hitSlop={12} style={styles.headerButton}>
+                <Feather name="clock" size={18} color={theme.primary} />
+              </Pressable>
+              <Pressable onPress={clearAll} hitSlop={12}>
+                <ThemedText type="small" style={{ color: theme.primary }}>
+                  Clear
+                </ThemedText>
+              </Pressable>
             </View>
-            <Feather
-              name={showElectrolytes ? "chevron-up" : "chevron-down"}
-              size={20}
-              color={theme.textSecondary}
-            />
           </View>
-          <ThemedText type="small" style={{ color: theme.textSecondary }}>
-            Add Na and Cl to calculate anion gap and delta ratio
-          </ThemedText>
-        </Pressable>
 
-        {showElectrolytes ? (
-          <View style={styles.inputsContainer}>
-            <ABGInput
-              label="Sodium (Na)"
-              value={sodium}
-              onChangeText={setSodium}
-              unit="mEq/L"
-              normalRange="136 - 145"
-              paramKey="sodium"
-              error={errors.sodium}
-              placeholder="140"
-              optional
-            />
-            <ABGInput
-              label="Chloride (Cl)"
-              value={chloride}
-              onChangeText={setChloride}
-              unit="mEq/L"
-              normalRange="98 - 106"
-              paramKey="chloride"
-              error={errors.chloride}
-              placeholder="102"
-              optional
-            />
-          </View>
-        ) : null}
+          {(isDesktop || isTablet) ? (
+            <View style={styles.inputsGrid}>
+              <View style={styles.inputsGridRow}>
+                <View style={styles.inputsGridItem}>
+                  <ABGInput
+                    label="pH"
+                    value={pH}
+                    onChangeText={setPH}
+                    unit=""
+                    normalRange="7.35 - 7.45"
+                    paramKey="pH"
+                    error={errors.pH}
+                    placeholder="7.40"
+                  />
+                </View>
+                <View style={styles.inputsGridItem}>
+                  <ABGInput
+                    label="PaCO2"
+                    value={paCO2}
+                    onChangeText={setPaCO2}
+                    unit="mmHg"
+                    normalRange="35 - 45"
+                    paramKey="paCO2"
+                    error={errors.paCO2}
+                    placeholder="40"
+                  />
+                </View>
+              </View>
+              <View style={styles.inputsGridRow}>
+                <View style={styles.inputsGridItem}>
+                  <ABGInput
+                    label="HCO3 (Bicarbonate)"
+                    value={hco3}
+                    onChangeText={setHCO3}
+                    unit="mEq/L"
+                    normalRange="22 - 26"
+                    paramKey="hco3"
+                    error={errors.hco3}
+                    placeholder="24"
+                  />
+                </View>
+                <View style={styles.inputsGridItem}>
+                  <ABGInput
+                    label="PaO2"
+                    value={paO2}
+                    onChangeText={setPaO2}
+                    unit="mmHg"
+                    normalRange="80 - 100"
+                    paramKey="paO2"
+                    error={errors.paO2}
+                    placeholder="95"
+                  />
+                </View>
+              </View>
+            </View>
+          ) : (
+            <View style={styles.inputsContainer}>
+              <ABGInput
+                label="pH"
+                value={pH}
+                onChangeText={setPH}
+                unit=""
+                normalRange="7.35 - 7.45"
+                paramKey="pH"
+                error={errors.pH}
+                placeholder="7.40"
+              />
+              <ABGInput
+                label="PaCO2"
+                value={paCO2}
+                onChangeText={setPaCO2}
+                unit="mmHg"
+                normalRange="35 - 45"
+                paramKey="paCO2"
+                error={errors.paCO2}
+                placeholder="40"
+              />
+              <ABGInput
+                label="HCO3 (Bicarbonate)"
+                value={hco3}
+                onChangeText={setHCO3}
+                unit="mEq/L"
+                normalRange="22 - 26"
+                paramKey="hco3"
+                error={errors.hco3}
+                placeholder="24"
+              />
+              <ABGInput
+                label="PaO2"
+                value={paO2}
+                onChangeText={setPaO2}
+                unit="mmHg"
+                normalRange="80 - 100"
+                paramKey="paO2"
+                error={errors.paO2}
+                placeholder="95"
+              />
+            </View>
+          )}
 
-        <Pressable
-          onPress={() => navigation.navigate("Education")}
-          style={[styles.educationLink, { backgroundColor: theme.backgroundDefault }]}
-        >
-          <Feather name="book-open" size={18} color={theme.primary} />
-          <ThemedText type="small" style={{ color: theme.primary }}>
-            Learn about acid-base physiology
-          </ThemedText>
-        </Pressable>
-      </KeyboardAwareScrollViewCompat>
+          <Pressable
+            onPress={toggleElectrolytes}
+            style={[styles.electrolytesToggle, { borderColor: theme.border }]}
+          >
+            <View style={styles.electrolytesHeader}>
+              <View style={styles.electrolytesInfo}>
+                <Feather name="plus-circle" size={18} color={theme.primary} />
+                <ThemedText type="body" style={{ fontWeight: "500" }}>
+                  Electrolytes for Anion Gap
+                </ThemedText>
+              </View>
+              <Feather
+                name={showElectrolytes ? "chevron-up" : "chevron-down"}
+                size={20}
+                color={theme.textSecondary}
+              />
+            </View>
+            <ThemedText type="small" style={{ color: theme.textSecondary }}>
+              Add Na and Cl to calculate anion gap and delta ratio
+            </ThemedText>
+          </Pressable>
 
-      <AnimatedPressable
-        onPress={handleCalculate}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        disabled={!hasAllValues}
-        style={[
-          styles.calculateButton,
-          {
-            backgroundColor: hasAllValues ? theme.primary : theme.backgroundSecondary,
-            bottom: insets.bottom + Spacing.xl,
-          },
-          animatedButtonStyle,
-        ]}
-      >
-        <ThemedText
-          type="body"
+          {showElectrolytes ? (
+            (isDesktop || isTablet) ? (
+              <View style={styles.inputsGrid}>
+                <View style={styles.inputsGridRow}>
+                  <View style={styles.inputsGridItem}>
+                    <ABGInput
+                      label="Sodium (Na)"
+                      value={sodium}
+                      onChangeText={setSodium}
+                      unit="mEq/L"
+                      normalRange="136 - 145"
+                      paramKey="sodium"
+                      error={errors.sodium}
+                      placeholder="140"
+                      optional
+                    />
+                  </View>
+                  <View style={styles.inputsGridItem}>
+                    <ABGInput
+                      label="Chloride (Cl)"
+                      value={chloride}
+                      onChangeText={setChloride}
+                      unit="mEq/L"
+                      normalRange="98 - 106"
+                      paramKey="chloride"
+                      error={errors.chloride}
+                      placeholder="102"
+                      optional
+                    />
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.inputsContainer}>
+                <ABGInput
+                  label="Sodium (Na)"
+                  value={sodium}
+                  onChangeText={setSodium}
+                  unit="mEq/L"
+                  normalRange="136 - 145"
+                  paramKey="sodium"
+                  error={errors.sodium}
+                  placeholder="140"
+                  optional
+                />
+                <ABGInput
+                  label="Chloride (Cl)"
+                  value={chloride}
+                  onChangeText={setChloride}
+                  unit="mEq/L"
+                  normalRange="98 - 106"
+                  paramKey="chloride"
+                  error={errors.chloride}
+                  placeholder="102"
+                  optional
+                />
+              </View>
+            )
+          ) : null}
+
+          <Pressable
+            onPress={() => navigation.navigate("Education")}
+            style={[styles.educationLink, { backgroundColor: theme.backgroundDefault }]}
+          >
+            <Feather name="book-open" size={18} color={theme.primary} />
+            <ThemedText type="small" style={{ color: theme.primary }}>
+              Learn about acid-base physiology
+            </ThemedText>
+          </Pressable>
+        </View>
+      </ScrollComponent>
+
+      <View style={[
+        styles.buttonWrapper,
+        { 
+          bottom: insets.bottom + Spacing.xl,
+          paddingHorizontal: containerPadding,
+        }
+      ]}>
+        <AnimatedPressable
+          onPress={handleCalculate}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          disabled={!hasAllValues}
           style={[
-            styles.calculateButtonText,
-            { color: hasAllValues ? "#FFFFFF" : theme.textSecondary },
+            styles.calculateButton,
+            {
+              backgroundColor: hasAllValues ? theme.primary : theme.backgroundSecondary,
+              maxWidth: maxContentWidth,
+            },
+            animatedButtonStyle,
           ]}
         >
-          Analyze
-        </ThemedText>
-      </AnimatedPressable>
+          <ThemedText
+            type="body"
+            style={[
+              styles.calculateButtonText,
+              { color: hasAllValues ? "#FFFFFF" : theme.textSecondary },
+            ]}
+          >
+            Analyze
+          </ThemedText>
+        </AnimatedPressable>
+      </View>
     </ThemedView>
   );
 }
@@ -271,7 +382,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.lg,
+    flexGrow: 1,
   },
   header: {
     flexDirection: "row",
@@ -289,6 +400,16 @@ const styles = StyleSheet.create({
   },
   inputsContainer: {
     gap: Spacing.md,
+  },
+  inputsGrid: {
+    gap: Spacing.md,
+  },
+  inputsGridRow: {
+    flexDirection: "row",
+    gap: Spacing.md,
+  },
+  inputsGridItem: {
+    flex: 1,
   },
   electrolytesToggle: {
     marginTop: Spacing.xl,
@@ -317,10 +438,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: Spacing.sm,
   },
-  calculateButton: {
+  buttonWrapper: {
     position: "absolute",
-    left: Spacing.lg,
-    right: Spacing.lg,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  calculateButton: {
+    width: "100%",
     height: Spacing.buttonHeight,
     borderRadius: BorderRadius.sm,
     alignItems: "center",

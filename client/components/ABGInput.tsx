@@ -132,11 +132,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     flex: 1,
     paddingVertical: Spacing.xs,
-    ...Platform.select({
-      web: {
-        outlineStyle: "none",
-      },
-    }),
+    ...(Platform.OS === "web" ? { outlineStyle: "none" as any } : {}),
   },
   unit: {
     marginLeft: Spacing.sm,

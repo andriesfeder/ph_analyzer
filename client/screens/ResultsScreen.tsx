@@ -17,6 +17,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ResultCard } from "@/components/ResultCard";
 import { useTheme } from "@/hooks/useTheme";
+import { useResponsive } from "@/hooks/useResponsive";
 import { Spacing, BorderRadius, Shadows, Fonts } from "@/constants/theme";
 import { NORMAL_RANGES, getValueStatus, ANION_GAP_NORMAL, generateEMRText } from "@/lib/abg-analyzer";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -32,6 +33,7 @@ export default function ResultsScreen() {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<ResultsRouteProp>();
   const { result } = route.params;
+  const { maxContentWidth, containerPadding } = useResponsive();
 
   const buttonScale = useSharedValue(1);
   const exportButtonScale = useSharedValue(1);
@@ -176,6 +178,12 @@ export default function ResultsScreen() {
     );
   };
 
+  const contentStyle = maxContentWidth ? { 
+    maxWidth: maxContentWidth, 
+    width: "100%" as const,
+    alignSelf: "center" as const,
+  } : {};
+
   return (
     <ThemedView style={styles.container}>
       <ScrollView
@@ -184,11 +192,13 @@ export default function ResultsScreen() {
           {
             paddingTop: Spacing.xl,
             paddingBottom: insets.bottom + Spacing.buttonHeight * 2 + Spacing["4xl"] + Spacing.lg,
+            paddingHorizontal: containerPadding,
           },
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
+        <View style={contentStyle}>
         <View style={[styles.primaryCard, { backgroundColor: theme.backgroundDefault }]}>
           <StatusBadge
             status={result.isMixed ? "mixed" : result.status}
@@ -337,9 +347,17 @@ export default function ResultsScreen() {
             {result.interpretation}
           </ThemedText>
         </ResultCard>
+        </View>
       </ScrollView>
 
-      <View style={[styles.buttonContainer, { bottom: insets.bottom + Spacing.xl }]}>
+      <View style={[
+        styles.buttonContainer, 
+        { 
+          bottom: insets.bottom + Spacing.xl,
+          paddingHorizontal: containerPadding,
+        }
+      ]}>
+        <View style={contentStyle}>
         <AnimatedPressable
           onPress={handleExportEMR}
           onPressIn={handleExportPressIn}
@@ -382,6 +400,7 @@ export default function ResultsScreen() {
             New Calculation
           </ThemedText>
         </AnimatedPressable>
+        </View>
       </View>
     </ThemedView>
   );
@@ -392,7 +411,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: Spacing.lg,
+    flexGrow: 1,
   },
   primaryCard: {
     padding: Spacing.xl,
@@ -501,9 +520,10 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: "absolute",
-    left: Spacing.lg,
-    right: Spacing.lg,
+    left: 0,
+    right: 0,
     gap: Spacing.md,
+    alignItems: "center",
   },
   exportButton: {
     height: Spacing.buttonHeight,

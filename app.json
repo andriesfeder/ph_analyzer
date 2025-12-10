@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ABG Analyzer",
-    "slug": "abg-analyzer",
+    "slug": "abg-calculator",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -44,6 +44,12 @@
     ],
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "52030a79-e6ef-429e-9023-7a508657be1b"
+      }
+    },
+    "owner": "spring-enterprises"
   }
 }
