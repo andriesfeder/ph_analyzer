@@ -9,26 +9,18 @@ import CalculatorScreen from "@/screens/CalculatorScreen";
 import ResultsScreen from "@/screens/ResultsScreen";
 import ReferenceScreen from "@/screens/ReferenceScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
+import HistoryScreen from "@/screens/HistoryScreen";
+import EducationScreen from "@/screens/EducationScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
-
-export type ABGResult = {
-  pH: number;
-  paCO2: number;
-  hco3: number;
-  paO2: number;
-  primaryDisorder: string;
-  primaryType: "respiratory" | "metabolic";
-  compensation: "none" | "partial" | "complete";
-  isMixed: boolean;
-  interpretation: string;
-  status: "acidosis" | "alkalosis" | "normal";
-};
+import { ABGResult } from "@/lib/abg-analyzer";
 
 export type RootStackParamList = {
   Calculator: undefined;
   Results: { result: ABGResult };
   Reference: undefined;
   Settings: undefined;
+  History: undefined;
+  Education: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -85,6 +77,22 @@ export default function RootStackNavigator() {
         options={{
           presentation: "modal",
           headerTitle: "Settings",
+        }}
+      />
+      <Stack.Screen
+        name="History"
+        component={HistoryScreen}
+        options={{
+          presentation: "modal",
+          headerTitle: "Analysis History",
+        }}
+      />
+      <Stack.Screen
+        name="Education"
+        component={EducationScreen}
+        options={{
+          presentation: "modal",
+          headerTitle: "Learn Acid-Base",
         }}
       />
     </Stack.Navigator>

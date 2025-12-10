@@ -12,9 +12,10 @@ interface ABGInputProps {
   onChangeText: (text: string) => void;
   unit: string;
   normalRange: string;
-  paramKey: "pH" | "paCO2" | "hco3" | "paO2";
+  paramKey: "pH" | "paCO2" | "hco3" | "paO2" | "sodium" | "chloride" | "albumin";
   error?: string;
   placeholder?: string;
+  optional?: boolean;
 }
 
 export function ABGInput({
@@ -26,6 +27,7 @@ export function ABGInput({
   paramKey,
   error,
   placeholder,
+  optional = false,
 }: ABGInputProps) {
   const { theme } = useTheme();
 
@@ -51,9 +53,16 @@ export function ABGInput({
   return (
     <View style={[styles.container, { backgroundColor: theme.inputBackground, borderColor: getBorderColor() }]}>
       <View style={styles.header}>
-        <ThemedText type="small" style={[styles.label, { color: theme.textSecondary }]}>
-          {label}
-        </ThemedText>
+        <View style={styles.labelRow}>
+          <ThemedText type="small" style={[styles.label, { color: theme.textSecondary }]}>
+            {label}
+          </ThemedText>
+          {optional ? (
+            <ThemedText type="small" style={[styles.optionalTag, { color: theme.textSecondary }]}>
+              Optional
+            </ThemedText>
+          ) : null}
+        </View>
         {getStatusIcon()}
       </View>
       <View style={styles.inputRow}>
@@ -102,8 +111,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.xs,
   },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
   label: {
     fontWeight: "500",
+  },
+  optionalTag: {
+    fontSize: 11,
+    opacity: 0.6,
   },
   inputRow: {
     flexDirection: "row",

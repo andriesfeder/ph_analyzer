@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -19,6 +20,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { analyzeABG, validateABGValues } from "@/lib/abg-analyzer";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { saveAnalysis } from "@/lib/storage";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Calculator">;
 
@@ -34,6 +36,9 @@ export default function CalculatorScreen() {
   const [paCO2, setPaCO2] = useState("");
   const [hco3, setHCO3] = useState("");
   const [paO2, setPaO2] = useState("");
+  const [sodium, setSodium] = useState("");
+  const [chloride, setChloride] = useState("");
+  const [showElectrolytes, setShowElectrolytes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const buttonScale = useSharedValue(1);
@@ -55,18 +60,29 @@ export default function CalculatorScreen() {
     setPaCO2("");
     setHCO3("");
     setPaO2("");
+    setSodium("");
+    setChloride("");
     setErrors({});
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
   }, []);
 
-  const handleCalculate = useCallback(() => {
+  const toggleElectrolytes = useCallback(() => {
+    setShowElectrolytes((prev) => !prev);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  }, []);
+
+  const handleCalculate = useCallback(async () => {
     const values = {
       pH: parseFloat(pH),
       paCO2: parseFloat(paCO2),
       hco3: parseFloat(hco3),
       paO2: parseFloat(paO2),
+      sodium: sodium ? parseFloat(sodium) : undefined,
+      chloride: chloride ? parseFloat(chloride) : undefined,
     };
 
     const validation = validateABGValues(values);
@@ -86,8 +102,9 @@ export default function CalculatorScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
 
+    await saveAnalysis(result);
     navigation.navigate("Results", { result });
-  }, [pH, paCO2, hco3, paO2, navigation]);
+  }, [pH, paCO2, hco3, paO2, sodium, chloride, navigation]);
 
   const hasAllValues = pH.length > 0 && paCO2.length > 0 && hco3.length > 0 && paO2.length > 0;
 
@@ -106,11 +123,16 @@ export default function CalculatorScreen() {
       >
         <View style={styles.header}>
           <ThemedText type="h3">Enter ABG Values</ThemedText>
-          <Pressable onPress={clearAll} hitSlop={12}>
-            <ThemedText type="small" style={{ color: theme.primary }}>
-              Clear All
-            </ThemedText>
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable onPress={() => navigation.navigate("History")} hitSlop={12} style={styles.headerButton}>
+              <Feather name="clock" size={18} color={theme.primary} />
+            </Pressable>
+            <Pressable onPress={clearAll} hitSlop={12}>
+              <ThemedText type="small" style={{ color: theme.primary }}>
+                Clear
+              </ThemedText>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.inputsContainer}>
@@ -155,6 +177,65 @@ export default function CalculatorScreen() {
             placeholder="95"
           />
         </View>
+
+        <Pressable
+          onPress={toggleElectrolytes}
+          style={[styles.electrolytesToggle, { borderColor: theme.border }]}
+        >
+          <View style={styles.electrolytesHeader}>
+            <View style={styles.electrolytesInfo}>
+              <Feather name="plus-circle" size={18} color={theme.primary} />
+              <ThemedText type="body" style={{ fontWeight: "500" }}>
+                Electrolytes for Anion Gap
+              </ThemedText>
+            </View>
+            <Feather
+              name={showElectrolytes ? "chevron-up" : "chevron-down"}
+              size={20}
+              color={theme.textSecondary}
+            />
+          </View>
+          <ThemedText type="small" style={{ color: theme.textSecondary }}>
+            Add Na and Cl to calculate anion gap and delta ratio
+          </ThemedText>
+        </Pressable>
+
+        {showElectrolytes ? (
+          <View style={styles.inputsContainer}>
+            <ABGInput
+              label="Sodium (Na)"
+              value={sodium}
+              onChangeText={setSodium}
+              unit="mEq/L"
+              normalRange="136 - 145"
+              paramKey="sodium"
+              error={errors.sodium}
+              placeholder="140"
+              optional
+            />
+            <ABGInput
+              label="Chloride (Cl)"
+              value={chloride}
+              onChangeText={setChloride}
+              unit="mEq/L"
+              normalRange="98 - 106"
+              paramKey="chloride"
+              error={errors.chloride}
+              placeholder="102"
+              optional
+            />
+          </View>
+        ) : null}
+
+        <Pressable
+          onPress={() => navigation.navigate("Education")}
+          style={[styles.educationLink, { backgroundColor: theme.backgroundDefault }]}
+        >
+          <Feather name="book-open" size={18} color={theme.primary} />
+          <ThemedText type="small" style={{ color: theme.primary }}>
+            Learn about acid-base physiology
+          </ThemedText>
+        </Pressable>
       </KeyboardAwareScrollViewCompat>
 
       <AnimatedPressable
@@ -198,8 +279,43 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.xl,
   },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.lg,
+  },
+  headerButton: {
+    padding: Spacing.xs,
+  },
   inputsContainer: {
     gap: Spacing.md,
+  },
+  electrolytesToggle: {
+    marginTop: Spacing.xl,
+    marginBottom: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 1,
+    borderStyle: "dashed",
+  },
+  electrolytesHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.xs,
+  },
+  electrolytesInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
+  educationLink: {
+    marginTop: Spacing.xl,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
   },
   calculateButton: {
     position: "absolute",
