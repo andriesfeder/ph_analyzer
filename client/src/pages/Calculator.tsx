@@ -1,10 +1,10 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { ABGInput } from '../components/ABGInput';
 import { Button } from '../components/Button';
 import { analyzeABG, validateABGValues } from '../lib/abgAnalyzer';
-import { saveAnalysis } from '../lib/storage';
+import { saveAnalysis, getLearnerMode, setLearnerMode } from '../lib/storage';
 import styles from './Calculator.module.css';
 
 export default function Calculator() {
@@ -19,6 +19,17 @@ export default function Calculator() {
   const [chloride, setChloride] = useState('');
   const [showElectrolytes, setShowElectrolytes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [learnerMode, setLearnerModeState] = useState(getLearnerMode);
+
+  useEffect(() => {
+    setLearnerModeState(getLearnerMode());
+  }, []);
+
+  const toggleLearnerMode = useCallback(() => {
+    const newValue = !learnerMode;
+    setLearnerModeState(newValue);
+    setLearnerMode(newValue);
+  }, [learnerMode]);
 
   const clearAll = useCallback(() => {
     setPH('');
@@ -165,6 +176,31 @@ export default function Calculator() {
             />
           </div>
         )}
+
+        <div 
+          className={styles.learnerModeRow}
+          style={{ backgroundColor: colors.backgroundDefault }}
+          onClick={toggleLearnerMode}
+        >
+          <div className={styles.learnerModeInfo}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={learnerMode ? colors.primary : colors.textSecondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span style={{ color: learnerMode ? colors.primary : colors.textSecondary, fontWeight: 500 }}>
+              Learner Mode
+            </span>
+          </div>
+          <div 
+            className={styles.toggle} 
+            style={{ backgroundColor: learnerMode ? colors.primary : colors.border }}
+          >
+            <div 
+              className={styles.toggleKnob}
+              style={{ transform: learnerMode ? 'translateX(20px)' : 'translateX(0)' }}
+            />
+          </div>
+        </div>
 
         <Link 
           to="/education" 
