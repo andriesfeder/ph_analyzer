@@ -160,6 +160,21 @@ export default function CalculatorScreen() {
             </View>
           </View>
 
+          <View style={[styles.learnerModeRow, { backgroundColor: theme.backgroundSecondary }]}>
+            <View style={styles.learnerModeRowInfo}>
+              <Feather name="eye" size={16} color={learnerMode ? theme.primary : theme.textSecondary} />
+              <ThemedText type="small" style={{ color: learnerMode ? theme.primary : theme.textSecondary, fontWeight: "500" }}>
+                Learner Mode
+              </ThemedText>
+            </View>
+            <Switch
+              value={learnerMode}
+              onValueChange={toggleLearnerMode}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
           {(isDesktop || isTablet) ? (
             <View style={styles.inputsGrid}>
               <View style={styles.inputsGridRow}>
@@ -351,26 +366,6 @@ export default function CalculatorScreen() {
               Learn about acid-base physiology
             </ThemedText>
           </Pressable>
-
-          <View style={[styles.learnerModeToggle, { backgroundColor: theme.backgroundSecondary }]}>
-            <View style={styles.learnerModeInfo}>
-              <Feather name="eye" size={18} color={theme.primary} />
-              <View style={styles.learnerModeText}>
-                <ThemedText type="body" style={{ fontWeight: "500" }}>
-                  Learner Mode
-                </ThemedText>
-                <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                  {learnerMode ? "Show formulas in results" : "Hide formulas in results"}
-                </ThemedText>
-              </View>
-            </View>
-            <Switch
-              value={learnerMode}
-              onValueChange={toggleLearnerMode}
-              trackColor={{ false: theme.border, true: theme.primary }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
         </View>
       </ScrollComponent>
 
@@ -471,22 +466,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: Spacing.sm,
   },
-  learnerModeToggle: {
-    marginTop: Spacing.md,
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
+  learnerModeRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    marginBottom: Spacing.lg,
   },
-  learnerModeInfo: {
+  learnerModeRowInfo: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.md,
-    flex: 1,
-  },
-  learnerModeText: {
-    flex: 1,
+    gap: Spacing.sm,
   },
   buttonWrapper: {
     position: "absolute",
