@@ -53,6 +53,17 @@ Located in `client/lib/abg-analyzer.ts`:
 - Uses Winter's formula for metabolic acidosis compensation
 - Detects mixed acid-base disorders
 - Provides clinical interpretation text
+- Generates formula metadata for learner mode display
+
+### Learner Mode
+Toggle in Settings to show/hide medical formulas:
+- Storage utilities in `client/lib/storage.ts` (AsyncStorage-based)
+- When enabled, Results page shows "Formulas Used" card with:
+  - Winter's Formula (metabolic acidosis)
+  - Respiratory compensation formulas
+  - Anion gap calculation
+  - Delta-delta ratio
+- Each formula displays: label, expression, calculated result, and clinical context
 
 ### Navigation Structure
 Stack-only navigation optimized for clinical efficiency:
@@ -91,3 +102,7 @@ Scan QR code in Expo Go to test on physical device.
 - Stack-only navigation for clinical efficiency
 - Full ABG analysis with compensation detection
 - Reference guide with normal ranges and formulas
+- Added Learner Mode feature (December 2024):
+  - Toggle in Settings to show/hide formulas
+  - Formulas Used card on Results page with clinical formulas
+  - Persists preference across app sessions
