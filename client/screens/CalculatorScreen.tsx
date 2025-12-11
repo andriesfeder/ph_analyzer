@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
-import { View, StyleSheet, Pressable, Platform, ScrollView } from "react-native";
+import React, { useState, useCallback, useEffect } from "react";
+import { View, StyleSheet, Pressable, Platform, ScrollView, Switch } from "react-native";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -21,7 +21,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { analyzeABG, validateABGValues } from "@/lib/abg-analyzer";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
-import { saveAnalysis } from "@/lib/storage";
+import { saveAnalysis, getLearnerMode, setLearnerMode } from "@/lib/storage";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Calculator">;
 
@@ -42,6 +42,19 @@ export default function CalculatorScreen() {
   const [chloride, setChloride] = useState("");
   const [showElectrolytes, setShowElectrolytes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [learnerMode, setLearnerModeState] = useState(false);
+
+  useEffect(() => {
+    getLearnerMode().then(setLearnerModeState);
+  }, []);
+
+  const toggleLearnerMode = useCallback(async (value: boolean) => {
+    setLearnerModeState(value);
+    await setLearnerMode(value);
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  }, []);
 
   const buttonScale = useSharedValue(1);
 
@@ -338,6 +351,26 @@ export default function CalculatorScreen() {
               Learn about acid-base physiology
             </ThemedText>
           </Pressable>
+
+          <View style={[styles.learnerModeToggle, { backgroundColor: theme.backgroundSecondary }]}>
+            <View style={styles.learnerModeInfo}>
+              <Feather name="eye" size={18} color={theme.primary} />
+              <View style={styles.learnerModeText}>
+                <ThemedText type="body" style={{ fontWeight: "500" }}>
+                  Learner Mode
+                </ThemedText>
+                <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                  {learnerMode ? "Show formulas in results" : "Hide formulas in results"}
+                </ThemedText>
+              </View>
+            </View>
+            <Switch
+              value={learnerMode}
+              onValueChange={toggleLearnerMode}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
       </ScrollComponent>
 
@@ -437,6 +470,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
+  },
+  learnerModeToggle: {
+    marginTop: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  learnerModeInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    flex: 1,
+  },
+  learnerModeText: {
+    flex: 1,
   },
   buttonWrapper: {
     position: "absolute",
