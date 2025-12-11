@@ -62,7 +62,7 @@ export const NORMAL_RANGES = {
   albumin: { min: 3.5, max: 5.0, unit: "g/dL" },
 };
 
-export const ANION_GAP_NORMAL = { min: 8, max: 12 };
+export const ANION_GAP_NORMAL = { min: 9, max: 16 };
 
 export function isValueNormal(value: number, param: keyof typeof NORMAL_RANGES): boolean {
   const range = NORMAL_RANGES[param];
