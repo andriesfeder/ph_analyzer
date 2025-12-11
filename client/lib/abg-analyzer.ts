@@ -24,6 +24,13 @@ export interface DeltaRatioResult {
   additionalDisorder: string | null;
 }
 
+export interface FormulaMetadata {
+  label: string;
+  expression: string;
+  result: string;
+  context: string;
+}
+
 export interface ABGResult {
   pH: number;
   paCO2: number;
@@ -41,6 +48,7 @@ export interface ABGResult {
   oxygenStatus: "normal" | "hypoxemia" | "severe_hypoxemia";
   anionGap?: AnionGapResult;
   deltaRatio?: DeltaRatioResult;
+  formulas?: FormulaMetadata[];
 }
 
 export const NORMAL_RANGES = {
@@ -341,6 +349,8 @@ export function analyzeABG(values: ABGValues): ABGResult {
     }
   }
 
+  const formulas = generateFormulaMetadata(values, primaryType, status, compensation, anionGapResult, deltaRatioResult);
+
   return {
     ...values,
     primaryDisorder: primaryDisorder || "Unable to Classify",
@@ -352,7 +362,89 @@ export function analyzeABG(values: ABGValues): ABGResult {
     oxygenStatus,
     anionGap: anionGapResult,
     deltaRatio: deltaRatioResult,
+    formulas,
   };
+}
+
+function generateFormulaMetadata(
+  values: ABGValues,
+  primaryType: "respiratory" | "metabolic" | "normal",
+  status: "acidosis" | "alkalosis" | "normal",
+  compensation: "none" | "partial" | "complete" | "n/a",
+  anionGap?: AnionGapResult,
+  deltaRatio?: DeltaRatioResult
+): FormulaMetadata[] {
+  const formulas: FormulaMetadata[] = [];
+  const { hco3, paCO2, sodium, chloride, albumin } = values;
+
+  if (status === "acidosis" && primaryType === "metabolic" && compensation === "partial") {
+    const expectedPaCO2 = 1.5 * hco3 + 8;
+    formulas.push({
+      label: "Winter's Formula",
+      expression: `Expected PaCO2 = (1.5 x HCO3) + 8 = (1.5 x ${hco3}) + 8`,
+      result: `${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
+      context: "Used to assess respiratory compensation in metabolic acidosis",
+    });
+  }
+
+  if (status === "acidosis" && primaryType === "respiratory" && compensation === "partial") {
+    const expectedHCO3 = 24 + 0.35 * (paCO2 - 40);
+    formulas.push({
+      label: "Chronic Respiratory Acidosis Compensation",
+      expression: `Expected HCO3 = 24 + 0.35 x (PaCO2 - 40) = 24 + 0.35 x (${paCO2} - 40)`,
+      result: `${expectedHCO3.toFixed(1)} mEq/L`,
+      context: "Renal compensation for chronic respiratory acidosis",
+    });
+  }
+
+  if (status === "alkalosis" && primaryType === "metabolic" && compensation === "partial") {
+    const expectedPaCO2 = 40 + 0.7 * (hco3 - 24);
+    formulas.push({
+      label: "Metabolic Alkalosis Compensation",
+      expression: `Expected PaCO2 = 40 + 0.7 x (HCO3 - 24) = 40 + 0.7 x (${hco3} - 24)`,
+      result: `${expectedPaCO2.toFixed(1)} mmHg`,
+      context: "Respiratory compensation for metabolic alkalosis",
+    });
+  }
+
+  if (status === "alkalosis" && primaryType === "respiratory" && compensation === "partial") {
+    const expectedHCO3 = 24 - 0.5 * (40 - paCO2);
+    formulas.push({
+      label: "Chronic Respiratory Alkalosis Compensation",
+      expression: `Expected HCO3 = 24 - 0.5 x (40 - PaCO2) = 24 - 0.5 x (40 - ${paCO2})`,
+      result: `${expectedHCO3.toFixed(1)} mEq/L`,
+      context: "Renal compensation for chronic respiratory alkalosis",
+    });
+  }
+
+  if (anionGap && sodium !== undefined && chloride !== undefined) {
+    formulas.push({
+      label: "Anion Gap",
+      expression: `AG = Na - (Cl + HCO3) = ${sodium} - (${chloride} + ${hco3})`,
+      result: `${anionGap.anionGap.toFixed(1)} mEq/L`,
+      context: "Normal range: 8-12 mEq/L",
+    });
+
+    if (albumin !== undefined) {
+      formulas.push({
+        label: "Albumin-Corrected Anion Gap",
+        expression: `Corrected AG = AG + 2.5 x (4 - Albumin) = ${anionGap.anionGap.toFixed(1)} + 2.5 x (4 - ${albumin})`,
+        result: `${anionGap.correctedAnionGap.toFixed(1)} mEq/L`,
+        context: "Adjusts for low albumin levels",
+      });
+    }
+  }
+
+  if (deltaRatio && anionGap) {
+    formulas.push({
+      label: "Delta-Delta Ratio",
+      expression: `Ratio = (AG - 10) / (24 - HCO3) = (${anionGap.anionGap.toFixed(1)} - 10) / (24 - ${hco3})`,
+      result: `${deltaRatio.ratio.toFixed(2)}`,
+      context: "< 1: concurrent NAGMA, 1-2: pure HAGMA, > 2: concurrent metabolic alkalosis",
+    });
+  }
+
+  return formulas;
 }
 
 export function generateEMRText(result: ABGResult): string {

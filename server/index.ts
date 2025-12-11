@@ -93,27 +93,7 @@ function setupRequestLogging(app: express.Application) {
 }
 
 async function setupViteOrStatic(app: express.Application) {
-  const isDev = process.env.NODE_ENV !== "production";
-  
-  if (isDev) {
-    try {
-      const { createServer: createViteServer } = await import("vite");
-      
-      const vite = await createViteServer({
-        root: path.resolve(process.cwd(), "client"),
-        server: { middlewareMode: true },
-        appType: "spa",
-      });
-      
-      app.use(vite.middlewares);
-      log("Vite dev server middleware attached");
-    } catch (error) {
-      log("Failed to start Vite dev server, falling back to static files:", error);
-      serveStaticFiles(app);
-    }
-  } else {
-    serveStaticFiles(app);
-  }
+  serveStaticFiles(app);
 }
 
 function serveStaticFiles(app: express.Application) {

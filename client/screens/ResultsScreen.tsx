@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, StyleSheet, ScrollView, Pressable, Share, Platform, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -19,8 +19,9 @@ import { ResultCard } from "@/components/ResultCard";
 import { useTheme } from "@/hooks/useTheme";
 import { useResponsive } from "@/hooks/useResponsive";
 import { Spacing, BorderRadius, Shadows, Fonts } from "@/constants/theme";
-import { NORMAL_RANGES, getValueStatus, ANION_GAP_NORMAL, generateEMRText } from "@/lib/abg-analyzer";
+import { NORMAL_RANGES, getValueStatus, ANION_GAP_NORMAL, generateEMRText, FormulaMetadata } from "@/lib/abg-analyzer";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
+import { getLearnerMode } from "@/lib/storage";
 
 type ResultsRouteProp = RouteProp<RootStackParamList, "Results">;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Results">;
@@ -34,6 +35,11 @@ export default function ResultsScreen() {
   const route = useRoute<ResultsRouteProp>();
   const { result } = route.params;
   const { maxContentWidth, containerPadding } = useResponsive();
+  const [learnerMode, setLearnerMode] = useState(false);
+
+  useEffect(() => {
+    getLearnerMode().then(setLearnerMode);
+  }, []);
 
   const buttonScale = useSharedValue(1);
   const exportButtonScale = useSharedValue(1);
@@ -347,6 +353,36 @@ export default function ResultsScreen() {
             {result.interpretation}
           </ThemedText>
         </ResultCard>
+
+        {learnerMode && result.formulas && result.formulas.length > 0 ? (
+          <ResultCard title="Formulas Used" accentColor={theme.secondary}>
+            <View style={styles.formulasContainer}>
+              {result.formulas.map((formula, index) => (
+                <View key={index} style={[styles.formulaItem, { borderBottomColor: theme.border }]}>
+                  <ThemedText type="body" style={styles.formulaLabel}>
+                    {formula.label}
+                  </ThemedText>
+                  <View style={[styles.formulaExpression, { backgroundColor: theme.backgroundSecondary }]}>
+                    <ThemedText type="small" style={{ fontFamily: Fonts?.mono }}>
+                      {formula.expression}
+                    </ThemedText>
+                  </View>
+                  <View style={styles.formulaResultRow}>
+                    <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                      Result:
+                    </ThemedText>
+                    <ThemedText type="body" style={{ fontWeight: "600", fontFamily: Fonts?.mono }}>
+                      {formula.result}
+                    </ThemedText>
+                  </View>
+                  <ThemedText type="small" style={{ color: theme.textSecondary, fontStyle: "italic" }}>
+                    {formula.context}
+                  </ThemedText>
+                </View>
+              ))}
+            </View>
+          </ResultCard>
+        ) : null}
         </View>
       </ScrollView>
 
@@ -549,5 +585,25 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 17,
     color: "#FFFFFF",
+  },
+  formulasContainer: {
+    gap: Spacing.lg,
+  },
+  formulaItem: {
+    paddingBottom: Spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: Spacing.sm,
+  },
+  formulaLabel: {
+    fontWeight: "600",
+  },
+  formulaExpression: {
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.xs,
+  },
+  formulaResultRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
   },
 });

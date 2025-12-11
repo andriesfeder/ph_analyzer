@@ -218,3 +218,78 @@
   max-width: var(--max-content-width);
   margin: 0 auto;
 }
+
+.formulasCard {
+  margin-top: var(--spacing-lg);
+}
+
+.formulasHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.formulasTitle {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.formulasList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.formulaItem {
+  padding: var(--spacing-md);
+  border-radius: var(--radius-sm);
+  background: rgba(128, 128, 128, 0.05);
+}
+
+.formulaName {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.formulaExpression {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  margin-bottom: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background: rgba(128, 128, 128, 0.1);
+  border-radius: var(--radius-xs);
+  display: inline-block;
+}
+
+.formulaCalculation {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  margin-bottom: var(--spacing-xs);
+}
+
+.formulaResult {
+  font-weight: 500;
+  font-size: 14px;
+  margin-bottom: var(--spacing-xs);
+}
+
+.formulaInterpretation {
+  font-size: 13px;
+  font-style: italic;
+}
+
+.learnerModeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}

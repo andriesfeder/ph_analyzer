@@ -1,7 +1,26 @@
 import { ABGResult } from './abgAnalyzer';
 
 const HISTORY_KEY = 'abg_analysis_history';
+const LEARNER_MODE_KEY = 'abg_learner_mode';
 const MAX_HISTORY_ITEMS = 50;
+
+export function getLearnerMode(): boolean {
+  try {
+    const value = localStorage.getItem(LEARNER_MODE_KEY);
+    return value === 'true';
+  } catch (error) {
+    console.error('Error getting learner mode:', error);
+    return false;
+  }
+}
+
+export function setLearnerMode(enabled: boolean): void {
+  try {
+    localStorage.setItem(LEARNER_MODE_KEY, String(enabled));
+  } catch (error) {
+    console.error('Error setting learner mode:', error);
+  }
+}
 
 export interface StoredAnalysis {
   id: string;

@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, ScrollView, Linking, Pressable } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, ScrollView, Linking, Pressable, Switch } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import Constants from "expo-constants";
@@ -8,6 +8,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
+import { getLearnerMode, setLearnerMode } from "@/lib/storage";
 
 interface SettingsRowProps {
   icon: keyof typeof Feather.glyphMap;
@@ -54,6 +55,16 @@ export default function SettingsScreen() {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const appVersion = Constants.expoConfig?.version || "1.0.0";
+  const [learnerModeEnabled, setLearnerModeEnabled] = useState(false);
+
+  useEffect(() => {
+    getLearnerMode().then(setLearnerModeEnabled);
+  }, []);
+
+  const handleLearnerModeToggle = async (value: boolean) => {
+    setLearnerModeEnabled(value);
+    await setLearnerMode(value);
+  };
 
   const handleEmailSupport = () => {
     Linking.openURL("mailto:support@abganalyzer.app?subject=ABG Analyzer Feedback");
@@ -68,6 +79,25 @@ export default function SettingsScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={[styles.section, { backgroundColor: theme.backgroundDefault }]}>
+          <ThemedText type="small" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            DISPLAY MODE
+          </ThemedText>
+          <SettingsRow
+            icon="book-open"
+            title="Learner Mode"
+            subtitle={learnerModeEnabled ? "Show formulas in results" : "Hide formulas in results"}
+            rightElement={
+              <Switch
+                value={learnerModeEnabled}
+                onValueChange={handleLearnerModeToggle}
+                trackColor={{ false: theme.border, true: theme.primary + "80" }}
+                thumbColor={learnerModeEnabled ? theme.primary : theme.textSecondary}
+              />
+            }
+          />
+        </View>
+
         <View style={[styles.section, { backgroundColor: theme.backgroundDefault }]}>
           <ThemedText type="small" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             ABOUT

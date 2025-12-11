@@ -3,6 +3,7 @@ import { ABGResult } from "./abg-analyzer";
 
 const HISTORY_KEY = "abg_analysis_history";
 const MAX_HISTORY_ITEMS = 50;
+const LEARNER_MODE_KEY = "abg_learner_mode";
 
 export interface StoredAnalysis {
   id: string;
@@ -86,4 +87,22 @@ export function formatTimestamp(timestamp: number): string {
     day: "numeric",
     year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
   });
+}
+
+export async function getLearnerMode(): Promise<boolean> {
+  try {
+    const value = await AsyncStorage.getItem(LEARNER_MODE_KEY);
+    return value === "true";
+  } catch (error) {
+    console.error("Error getting learner mode:", error);
+    return false;
+  }
+}
+
+export async function setLearnerMode(enabled: boolean): Promise<void> {
+  try {
+    await AsyncStorage.setItem(LEARNER_MODE_KEY, enabled ? "true" : "false");
+  } catch (error) {
+    console.error("Error setting learner mode:", error);
+  }
 }

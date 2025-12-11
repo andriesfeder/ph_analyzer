@@ -1,8 +1,19 @@
+import { useState, useEffect } from 'react';
 import { useTheme } from '../hooks/useTheme';
+import { getLearnerMode, setLearnerMode } from '../lib/storage';
 import styles from './Settings.module.css';
 
 export default function Settings() {
   const { theme, toggleTheme, colors } = useTheme();
+  const [learnerMode, setLearnerModeState] = useState(getLearnerMode);
+
+  useEffect(() => {
+    setLearnerMode(learnerMode);
+  }, [learnerMode]);
+
+  const handleToggleLearnerMode = () => {
+    setLearnerModeState(!learnerMode);
+  };
 
   const handleEmailSupport = () => {
     window.location.href = 'mailto:support@abganalyzer.app?subject=ABG Analyzer Feedback';
@@ -43,6 +54,36 @@ export default function Settings() {
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </div>
+        </section>
+
+        <section className={styles.section} style={{ backgroundColor: colors.backgroundDefault }}>
+          <h4 className={styles.sectionTitle} style={{ color: colors.textSecondary }}>DISPLAY MODE</h4>
+          <div className={styles.row} style={{ borderColor: colors.border }} onClick={handleToggleLearnerMode}>
+            <div className={styles.iconContainer} style={{ backgroundColor: colors.secondary + '1A' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={colors.secondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <div className={styles.rowContent}>
+              <span>Learner Mode</span>
+              <span style={{ color: colors.textSecondary, fontSize: 14 }}>
+                {learnerMode ? 'Show formulas' : 'Hide formulas'}
+              </span>
+            </div>
+            <div 
+              className={styles.toggle} 
+              style={{ backgroundColor: learnerMode ? colors.secondary : colors.border }}
+            >
+              <div 
+                className={styles.toggleKnob}
+                style={{ transform: learnerMode ? 'translateX(20px)' : 'translateX(0)' }}
+              />
+            </div>
+          </div>
+          <p className={styles.modeDescription} style={{ color: colors.textSecondary }}>
+            When enabled, displays the medical formulas and calculations used in the analysis.
+          </p>
         </section>
 
         <section className={styles.section} style={{ backgroundColor: colors.backgroundDefault }}>

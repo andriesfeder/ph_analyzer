@@ -24,6 +24,14 @@ export interface DeltaRatioResult {
   additionalDisorder: string | null;
 }
 
+export interface FormulaInfo {
+  name: string;
+  formula: string;
+  calculation: string;
+  result: string;
+  interpretation?: string;
+}
+
 export interface ABGResult {
   pH: number;
   paCO2: number;
@@ -41,6 +49,7 @@ export interface ABGResult {
   oxygenStatus: "normal" | "hypoxemia" | "severe_hypoxemia";
   anionGap?: AnionGapResult;
   deltaRatio?: DeltaRatioResult;
+  formulas?: FormulaInfo[];
 }
 
 export const NORMAL_RANGES = {
@@ -163,6 +172,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
   let isMixed = false;
   let interpretation = "";
   let status: "acidosis" | "alkalosis" | "normal" = "normal";
+  const formulas: FormulaInfo[] = [];
 
   const pHStatus = getValueStatus(pH, "pH");
   const paCO2Status = getValueStatus(paCO2, "paCO2");
@@ -208,6 +218,13 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Chronic Respiratory Acidosis";
       primaryType = "respiratory";
       const expectedHCO3 = 24 + 0.35 * (paCO2 - 40);
+      formulas.push({
+        name: "Chronic Respiratory Acidosis Compensation",
+        formula: "Expected HCO3 = 24 + 0.35 x (PaCO2 - 40)",
+        calculation: `24 + 0.35 x (${paCO2} - 40) = 24 + 0.35 x ${paCO2 - 40}`,
+        result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+        interpretation: `Actual HCO3 = ${hco3} mEq/L`
+      });
       if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
         compensation = "partial";
         interpretation = "Elevated PaCO2 with appropriately elevated HCO3 suggests chronic respiratory acidosis with metabolic compensation. This indicates chronic hypoventilation (e.g., COPD, obesity hypoventilation).";
@@ -225,6 +242,13 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Metabolic Acidosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 1.5 * hco3 + 8;
+      formulas.push({
+        name: "Winter's Formula",
+        formula: "Expected PaCO2 = 1.5 x HCO3 + 8 (range +/- 2)",
+        calculation: `1.5 x ${hco3} + 8 = ${(1.5 * hco3).toFixed(1)} + 8`,
+        result: `Expected PaCO2 = ${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
+        interpretation: `Actual PaCO2 = ${paCO2} mmHg`
+      });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
         compensation = "partial";
         interpretation = "Low HCO3 with appropriately low PaCO2 (Winter's formula) indicates metabolic acidosis with appropriate respiratory compensation.";
@@ -255,6 +279,13 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Chronic Respiratory Alkalosis";
       primaryType = "respiratory";
       const expectedHCO3 = 24 - 0.5 * (40 - paCO2);
+      formulas.push({
+        name: "Chronic Respiratory Alkalosis Compensation",
+        formula: "Expected HCO3 = 24 - 0.5 x (40 - PaCO2)",
+        calculation: `24 - 0.5 x (40 - ${paCO2}) = 24 - 0.5 x ${40 - paCO2}`,
+        result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+        interpretation: `Actual HCO3 = ${hco3} mEq/L`
+      });
       if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
         compensation = "partial";
         interpretation = "Low PaCO2 with appropriately low HCO3 suggests chronic respiratory alkalosis with metabolic compensation.";
@@ -272,6 +303,13 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Metabolic Alkalosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 40 + 0.7 * (hco3 - 24);
+      formulas.push({
+        name: "Metabolic Alkalosis Compensation",
+        formula: "Expected PaCO2 = 40 + 0.7 x (HCO3 - 24)",
+        calculation: `40 + 0.7 x (${hco3} - 24) = 40 + 0.7 x ${hco3 - 24}`,
+        result: `Expected PaCO2 = ${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
+        interpretation: `Actual PaCO2 = ${paCO2} mmHg`
+      });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
         compensation = "partial";
         interpretation = "High HCO3 with appropriately elevated PaCO2 indicates metabolic alkalosis with appropriate respiratory compensation.";
@@ -328,10 +366,37 @@ export function analyzeABG(values: ABGValues): ABGResult {
   if (sodium !== undefined && chloride !== undefined) {
     anionGapResult = calculateAnionGap(sodium, chloride, hco3, albumin);
     
+    formulas.push({
+      name: "Anion Gap",
+      formula: "AG = Na - (Cl + HCO3)",
+      calculation: `${sodium} - (${chloride} + ${hco3}) = ${sodium} - ${chloride + hco3}`,
+      result: `Anion Gap = ${anionGapResult.anionGap.toFixed(1)} mEq/L`,
+      interpretation: `Normal range: ${ANION_GAP_NORMAL.min}-${ANION_GAP_NORMAL.max} mEq/L`
+    });
+    
+    if (albumin !== undefined) {
+      formulas.push({
+        name: "Albumin-Corrected Anion Gap",
+        formula: "Corrected AG = AG + 2.5 x (4 - Albumin)",
+        calculation: `${anionGapResult.anionGap.toFixed(1)} + 2.5 x (4 - ${albumin}) = ${anionGapResult.anionGap.toFixed(1)} + ${(2.5 * (4 - albumin)).toFixed(1)}`,
+        result: `Corrected AG = ${anionGapResult.correctedAnionGap.toFixed(1)} mEq/L`,
+        interpretation: "Corrects for hypoalbuminemia"
+      });
+    }
+    
     if (anionGapResult.isElevated && status === "acidosis" && primaryType === "metabolic") {
       interpretation += ` Anion gap is elevated at ${anionGapResult.correctedAnionGap.toFixed(1)} mEq/L, suggesting high anion gap metabolic acidosis.`;
       
       deltaRatioResult = calculateDeltaRatio(anionGapResult.anionGap, hco3);
+      
+      formulas.push({
+        name: "Delta-Delta Ratio",
+        formula: "Ratio = (AG - 10) / (24 - HCO3)",
+        calculation: `(${anionGapResult.anionGap.toFixed(1)} - 10) / (24 - ${hco3}) = ${deltaRatioResult.deltaGap.toFixed(1)} / ${deltaRatioResult.deltaHCO3.toFixed(1)}`,
+        result: `Delta Ratio = ${deltaRatioResult.ratio.toFixed(2)}`,
+        interpretation: "< 1: concurrent NAGMA, 1-2: pure HAGMA, > 2: concurrent metabolic alkalosis"
+      });
+      
       if (deltaRatioResult.additionalDisorder) {
         interpretation += ` ${deltaRatioResult.interpretation}`;
         isMixed = true;
@@ -352,6 +417,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
     oxygenStatus,
     anionGap: anionGapResult,
     deltaRatio: deltaRatioResult,
+    formulas: formulas.length > 0 ? formulas : undefined,
   };
 }
 

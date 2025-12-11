@@ -89,3 +89,27 @@
 .referenceList li {
   font-size: 14px;
 }
+
+.toggle {
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  padding: 2px;
+  transition: background-color 0.2s ease;
+  position: relative;
+}
+
+.toggleKnob {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.modeDescription {
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+  font-size: 13px;
+  line-height: 1.4;
+}

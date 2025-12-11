@@ -1,15 +1,24 @@
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { Card } from '../components/Card';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
-import { ABGResult, getValueStatus, ANION_GAP_NORMAL, generateEMRText } from '../lib/abgAnalyzer';
+import { ABGResult, getValueStatus, ANION_GAP_NORMAL, generateEMRText, FormulaInfo } from '../lib/abgAnalyzer';
+import { getLearnerMode } from '../lib/storage';
 import styles from './Results.module.css';
 
 export default function Results() {
   const location = useLocation();
   const navigate = useNavigate();
   const { colors } = useTheme();
+  const [learnerMode, setLearnerMode] = useState(getLearnerMode);
+
+  useEffect(() => {
+    const checkLearnerMode = () => setLearnerMode(getLearnerMode());
+    window.addEventListener('storage', checkLearnerMode);
+    return () => window.removeEventListener('storage', checkLearnerMode);
+  }, []);
 
   const result = location.state?.result as ABGResult | undefined;
 
@@ -227,6 +236,35 @@ export default function Results() {
         <Card title="Clinical Interpretation" accentColor={colors.success}>
           <p className={styles.interpretation}>{result.interpretation}</p>
         </Card>
+
+        {learnerMode && result.formulas && result.formulas.length > 0 && (
+          <div className={styles.formulasCard}>
+            <Card title="Formulas Used" accentColor={colors.secondary}>
+              <div className={styles.formulasHeader}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={colors.secondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span className={styles.formulasTitle} style={{ color: colors.secondary }}>Learner Mode</span>
+              </div>
+              <div className={styles.formulasList}>
+                {result.formulas.map((formula: FormulaInfo, index: number) => (
+                  <div key={index} className={styles.formulaItem}>
+                    <div className={styles.formulaName} style={{ color: colors.primary }}>{formula.name}</div>
+                    <div className={styles.formulaExpression}>{formula.formula}</div>
+                    <div className={styles.formulaCalculation} style={{ color: colors.textSecondary }}>{formula.calculation}</div>
+                    <div className={styles.formulaResult}>{formula.result}</div>
+                    {formula.interpretation && (
+                      <div className={styles.formulaInterpretation} style={{ color: colors.textSecondary }}>
+                        {formula.interpretation}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
       </div>
 
       <div className={styles.buttonContainer}>
