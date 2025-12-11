@@ -30,6 +30,11 @@ export interface FormulaInfo {
   calculation: string;
   result: string;
   interpretation?: string;
+  isWithinExpectedRange?: boolean;
+  expectedValue?: number;
+  expectedMin?: number;
+  expectedMax?: number;
+  actualValue?: number;
 }
 
 export interface ABGResult {
@@ -218,12 +223,18 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Chronic Respiratory Acidosis";
       primaryType = "respiratory";
       const expectedHCO3 = 24 + 0.35 * (paCO2 - 40);
+      const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
       formulas.push({
         name: "Chronic Respiratory Acidosis Compensation",
         formula: "Expected HCO3 = 24 + 0.35 x (PaCO2 - 40)",
         calculation: `24 + 0.35 x (${paCO2} - 40) = 24 + 0.35 x ${paCO2 - 40}`,
         result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
-        interpretation: `Actual HCO3 = ${hco3} mEq/L`
+        interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+        isWithinExpectedRange: isHCO3WithinRange,
+        expectedValue: expectedHCO3,
+        expectedMin: expectedHCO3 - 2,
+        expectedMax: expectedHCO3 + 2,
+        actualValue: hco3
       });
       if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
         compensation = "partial";
@@ -242,12 +253,18 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Metabolic Acidosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 1.5 * hco3 + 8;
+      const isPaCO2WithinRange = paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2;
       formulas.push({
         name: "Winter's Formula",
         formula: "Expected PaCO2 = 1.5 x HCO3 + 8 (range +/- 2)",
         calculation: `1.5 x ${hco3} + 8 = ${(1.5 * hco3).toFixed(1)} + 8`,
         result: `Expected PaCO2 = ${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
-        interpretation: `Actual PaCO2 = ${paCO2} mmHg`
+        interpretation: `Actual PaCO2 = ${paCO2} mmHg`,
+        isWithinExpectedRange: isPaCO2WithinRange,
+        expectedValue: expectedPaCO2,
+        expectedMin: expectedPaCO2 - 2,
+        expectedMax: expectedPaCO2 + 2,
+        actualValue: paCO2
       });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
         compensation = "partial";
@@ -279,12 +296,18 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Chronic Respiratory Alkalosis";
       primaryType = "respiratory";
       const expectedHCO3 = 24 - 0.5 * (40 - paCO2);
+      const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
       formulas.push({
         name: "Chronic Respiratory Alkalosis Compensation",
         formula: "Expected HCO3 = 24 - 0.5 x (40 - PaCO2)",
         calculation: `24 - 0.5 x (40 - ${paCO2}) = 24 - 0.5 x ${40 - paCO2}`,
         result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
-        interpretation: `Actual HCO3 = ${hco3} mEq/L`
+        interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+        isWithinExpectedRange: isHCO3WithinRange,
+        expectedValue: expectedHCO3,
+        expectedMin: expectedHCO3 - 2,
+        expectedMax: expectedHCO3 + 2,
+        actualValue: hco3
       });
       if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
         compensation = "partial";
@@ -303,12 +326,18 @@ export function analyzeABG(values: ABGValues): ABGResult {
       primaryDisorder = "Metabolic Alkalosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 40 + 0.7 * (hco3 - 24);
+      const isPaCO2WithinRange = paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2;
       formulas.push({
         name: "Metabolic Alkalosis Compensation",
         formula: "Expected PaCO2 = 40 + 0.7 x (HCO3 - 24)",
         calculation: `40 + 0.7 x (${hco3} - 24) = 40 + 0.7 x ${hco3 - 24}`,
         result: `Expected PaCO2 = ${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
-        interpretation: `Actual PaCO2 = ${paCO2} mmHg`
+        interpretation: `Actual PaCO2 = ${paCO2} mmHg`,
+        isWithinExpectedRange: isPaCO2WithinRange,
+        expectedValue: expectedPaCO2,
+        expectedMin: expectedPaCO2 - 2,
+        expectedMax: expectedPaCO2 + 2,
+        actualValue: paCO2
       });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
         compensation = "partial";

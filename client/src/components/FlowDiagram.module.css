@@ -1,0 +1,338 @@
+.flowDiagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  background: var(--background-default);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-lg);
+}
+
+.stageContainer {
+  background: var(--background-secondary);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.stageHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.stageNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+
+.stageTitle {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.stageContent {
+  padding: var(--spacing-md);
+}
+
+.connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-xs) 0;
+}
+
+.connectorLine {
+  width: 2px;
+  height: 12px;
+}
+
+.valueChipsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.valueChip {
+  padding: var(--spacing-sm);
+  background: rgba(128, 128, 128, 0.05);
+  border-radius: var(--radius-xs);
+}
+
+.chipHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.chipLabel {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.chipStatus {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+
+.chipValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+}
+
+.chipNumber {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.chipUnit {
+  font-size: 10px;
+}
+
+.rangeBar {
+  position: relative;
+  height: 4px;
+  margin: var(--spacing-xs) 0;
+}
+
+.rangeBarTrack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.rangeBarNormal {
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.rangeBarMarker {
+  position: absolute;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.rangeLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+}
+
+.formulaNodes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.formulaNode {
+  padding: var(--spacing-md);
+  border: 2px solid;
+  border-radius: var(--radius-sm);
+  background: rgba(128, 128, 128, 0.03);
+}
+
+.formulaNodeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.formulaNodeName {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.expectationBadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.formulaNodeContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.formulaExpression {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(128, 128, 128, 0.1);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-xs);
+  display: inline-block;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.comparisonRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  font-size: 12px;
+  align-items: baseline;
+}
+
+.expectedValue,
+.actualValue {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.noFormulas {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 13px;
+  padding: var(--spacing-md);
+  background: rgba(128, 128, 128, 0.05);
+  border-radius: var(--radius-xs);
+}
+
+.diagnosticFormulas {
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid rgba(128, 128, 128, 0.15);
+}
+
+.subHeader {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.diagnosticNode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background: rgba(128, 128, 128, 0.05);
+  border-radius: var(--radius-xs);
+}
+
+.diagnosticName {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.diagnosticResult {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.expectationLanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+}
+
+.expectationLane {
+  padding: var(--spacing-md);
+  border: 2px solid;
+  border-radius: var(--radius-sm);
+  background: rgba(128, 128, 128, 0.03);
+}
+
+.laneHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.laneContent {
+  font-size: 13px;
+}
+
+.noCompensation {
+  text-align: center;
+  font-size: 13px;
+  padding: var(--spacing-md);
+}
+
+.diagnosisCard {
+  padding: var(--spacing-lg);
+  border: 2px solid;
+  border-radius: var(--radius-sm);
+  background: rgba(128, 128, 128, 0.03);
+}
+
+.diagnosisHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.diagnosisTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mixedBadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+}
+
+.diagnosisDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.diagnosisRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .expectationLanes {
+    grid-template-columns: 1fr;
+  }
+
+  .comparisonRow {
+    grid-template-columns: auto 1fr;
+  }
+
+  .valueChipsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
