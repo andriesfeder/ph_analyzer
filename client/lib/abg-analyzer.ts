@@ -422,7 +422,7 @@ function generateFormulaMetadata(
       label: "Anion Gap",
       expression: `AG = Na - (Cl + HCO3) = ${sodium} - (${chloride} + ${hco3})`,
       result: `${anionGap.anionGap.toFixed(1)} mEq/L`,
-      context: "Normal range: 8-12 mEq/L",
+      context: `Normal range: ${ANION_GAP_NORMAL.min}-${ANION_GAP_NORMAL.max} mEq/L`,
     });
 
     if (albumin !== undefined) {

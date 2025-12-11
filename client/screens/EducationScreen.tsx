@@ -83,7 +83,7 @@ const EDUCATION_CONTENT: EducationSection[] = [
     content: [
       {
         heading: "Calculation",
-        text: "Anion Gap = Na - (Cl + HCO3). Normal: 8-12 mEq/L. Represents unmeasured anions (albumin, phosphate, sulfate, organic acids).",
+        text: "Anion Gap = Na - (Cl + HCO3). Normal: 9-16 mEq/L. Represents unmeasured anions (albumin, phosphate, sulfate, organic acids).",
       },
       {
         heading: "MUDPILES Mnemonic",
