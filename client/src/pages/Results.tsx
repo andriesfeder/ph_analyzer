@@ -75,7 +75,7 @@ export default function Results() {
     }
   };
 
-  const renderValueRow = (label: string, value: number, unit: string, paramKey: 'pH' | 'paCO2' | 'hco3' | 'paO2' | 'sodium' | 'chloride' | 'albumin') => {
+  const renderValueRow = (label: string, value: number, unit: string, paramKey: 'pH' | 'paCO2' | 'hco3' | 'sodium' | 'chloride' | 'albumin') => {
     const status = getValueStatus(value, paramKey);
 
     return (
@@ -165,7 +165,6 @@ export default function Results() {
           {renderValueRow('pH', result.pH, '', 'pH')}
           {renderValueRow('PaCO2', result.paCO2, 'mmHg', 'paCO2')}
           {renderValueRow('HCO3', result.hco3, 'mEq/L', 'hco3')}
-          {renderValueRow('PaO2', result.paO2, 'mmHg', 'paO2')}
           {result.sodium !== undefined && renderValueRow('Sodium', result.sodium, 'mEq/L', 'sodium')}
           {result.chloride !== undefined && renderValueRow('Chloride', result.chloride, 'mEq/L', 'chloride')}
         </Card>

@@ -14,7 +14,6 @@ export default function Calculator() {
   const [pH, setPH] = useState('');
   const [paCO2, setPaCO2] = useState('');
   const [hco3, setHCO3] = useState('');
-  const [paO2, setPaO2] = useState('');
   const [sodium, setSodium] = useState('');
   const [chloride, setChloride] = useState('');
   const [showElectrolytes, setShowElectrolytes] = useState(false);
@@ -35,7 +34,6 @@ export default function Calculator() {
     setPH('');
     setPaCO2('');
     setHCO3('');
-    setPaO2('');
     setSodium('');
     setChloride('');
     setErrors({});
@@ -46,7 +44,6 @@ export default function Calculator() {
       pH: parseFloat(pH),
       paCO2: parseFloat(paCO2),
       hco3: parseFloat(hco3),
-      paO2: parseFloat(paO2),
       sodium: sodium ? parseFloat(sodium) : undefined,
       chloride: chloride ? parseFloat(chloride) : undefined,
     };
@@ -62,9 +59,9 @@ export default function Calculator() {
     const result = analyzeABG(values);
     saveAnalysis(result);
     navigate('/results', { state: { result } });
-  }, [pH, paCO2, hco3, paO2, sodium, chloride, navigate]);
+  }, [pH, paCO2, hco3, sodium, chloride, navigate]);
 
-  const hasAllValues = pH.length > 0 && paCO2.length > 0 && hco3.length > 0 && paO2.length > 0;
+  const hasAllValues = pH.length > 0 && paCO2.length > 0 && hco3.length > 0;
 
   return (
     <div className={styles.container}>
@@ -114,16 +111,6 @@ export default function Calculator() {
             paramKey="hco3"
             error={errors.hco3}
             placeholder="24"
-          />
-          <ABGInput
-            label="PaO2"
-            value={paO2}
-            onChange={setPaO2}
-            unit="mmHg"
-            normalRange="80 - 100"
-            paramKey="paO2"
-            error={errors.paO2}
-            placeholder="95"
           />
         </div>
 

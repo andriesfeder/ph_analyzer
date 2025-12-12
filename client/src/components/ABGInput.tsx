@@ -8,7 +8,7 @@ interface ABGInputProps {
   onChange: (value: string) => void;
   unit: string;
   normalRange: string;
-  paramKey: 'pH' | 'paCO2' | 'hco3' | 'paO2' | 'sodium' | 'chloride' | 'albumin';
+  paramKey: 'pH' | 'paCO2' | 'hco3' | 'sodium' | 'chloride' | 'albumin';
   error?: string;
   placeholder?: string;
   optional?: boolean;

@@ -23,7 +23,6 @@ export default function Reference() {
             <TableRow parameter="pH" range="7.35 - 7.45" unit="" />
             <TableRow parameter="PaCO2" range="35 - 45" unit="mmHg" />
             <TableRow parameter="HCO3" range="22 - 26" unit="mEq/L" />
-            <TableRow parameter="PaO2" range="80 - 100" unit="mmHg" />
           </div>
         </section>
 

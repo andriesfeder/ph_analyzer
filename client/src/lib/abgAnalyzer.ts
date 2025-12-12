@@ -2,7 +2,6 @@ export interface ABGValues {
   pH: number;
   paCO2: number;
   hco3: number;
-  paO2: number;
   sodium?: number;
   chloride?: number;
   albumin?: number;
@@ -41,7 +40,6 @@ export interface ABGResult {
   pH: number;
   paCO2: number;
   hco3: number;
-  paO2: number;
   sodium?: number;
   chloride?: number;
   albumin?: number;
@@ -51,7 +49,6 @@ export interface ABGResult {
   isMixed: boolean;
   interpretation: string;
   status: "acidosis" | "alkalosis" | "normal";
-  oxygenStatus: "normal" | "hypoxemia" | "severe_hypoxemia";
   anionGap?: AnionGapResult;
   deltaRatio?: DeltaRatioResult;
   formulas?: FormulaInfo[];
@@ -61,7 +58,6 @@ export const NORMAL_RANGES = {
   pH: { min: 7.35, max: 7.45, unit: "" },
   paCO2: { min: 35, max: 45, unit: "mmHg" },
   hco3: { min: 22, max: 26, unit: "mEq/L" },
-  paO2: { min: 80, max: 100, unit: "mmHg" },
   sodium: { min: 136, max: 145, unit: "mEq/L" },
   chloride: { min: 98, max: 106, unit: "mEq/L" },
   albumin: { min: 3.5, max: 5.0, unit: "g/dL" },
@@ -169,7 +165,7 @@ export function calculateDeltaRatio(anionGap: number, hco3: number): DeltaRatioR
 }
 
 export function analyzeABG(values: ABGValues): ABGResult {
-  const { pH, paCO2, hco3, paO2, sodium, chloride, albumin } = values;
+  const { pH, paCO2, hco3, sodium, chloride, albumin } = values;
 
   let primaryDisorder = "";
   let primaryType: "respiratory" | "metabolic" | "normal" = "normal";
@@ -183,21 +179,9 @@ export function analyzeABG(values: ABGValues): ABGResult {
   const paCO2Status = getValueStatus(paCO2, "paCO2");
   const hco3Status = getValueStatus(hco3, "hco3");
 
-  let oxygenStatus: "normal" | "hypoxemia" | "severe_hypoxemia" = "normal";
-  if (paO2 < 60) {
-    oxygenStatus = "severe_hypoxemia";
-  } else if (paO2 < 80) {
-    oxygenStatus = "hypoxemia";
-  }
-
   if (pHStatus === "normal" && paCO2Status === "normal" && hco3Status === "normal") {
     primaryDisorder = "Normal Acid-Base Status";
     interpretation = "All arterial blood gas values are within normal limits. The acid-base balance is normal.";
-    if (oxygenStatus !== "normal") {
-      interpretation += oxygenStatus === "severe_hypoxemia"
-        ? " However, severe hypoxemia is present (PaO2 < 60 mmHg)."
-        : " Mild hypoxemia is noted (PaO2 < 80 mmHg).";
-    }
     
     return { 
       ...values, 
@@ -206,8 +190,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
       compensation, 
       isMixed, 
       interpretation, 
-      status, 
-      oxygenStatus,
+      status,
     };
   }
 
@@ -383,12 +366,6 @@ export function analyzeABG(values: ABGValues): ABGResult {
     }
   }
 
-  if (oxygenStatus !== "normal" && interpretation) {
-    interpretation += oxygenStatus === "severe_hypoxemia"
-      ? " Additionally, severe hypoxemia is present (PaO2 < 60 mmHg), requiring urgent attention."
-      : " Mild hypoxemia is also noted (PaO2 < 80 mmHg).";
-  }
-
   let anionGapResult: AnionGapResult | undefined;
   let deltaRatioResult: DeltaRatioResult | undefined;
 
@@ -443,7 +420,6 @@ export function analyzeABG(values: ABGValues): ABGResult {
     isMixed,
     interpretation: interpretation || "Unable to determine acid-base status. Please verify input values.",
     status,
-    oxygenStatus,
     anionGap: anionGapResult,
     deltaRatio: deltaRatioResult,
     formulas: formulas.length > 0 ? formulas : undefined,
@@ -465,8 +441,7 @@ export function generateEMRText(result: ABGResult): string {
 ARTERIAL BLOOD GAS VALUES:
   pH:     ${result.pH.toFixed(2)}
   PaCO2:  ${result.paCO2} mmHg
-  HCO3:   ${result.hco3} mEq/L
-  PaO2:   ${result.paO2} mmHg`;
+  HCO3:   ${result.hco3} mEq/L`;
 
   if (result.sodium !== undefined) {
     emrText += `
@@ -493,11 +468,6 @@ ASSESSMENT:
   if (result.deltaRatio) {
     emrText += `
   Delta-Delta Ratio: ${result.deltaRatio.ratio.toFixed(2)}`;
-  }
-
-  if (result.oxygenStatus !== "normal") {
-    emrText += `
-  Oxygenation: ${result.oxygenStatus === "severe_hypoxemia" ? "Severe Hypoxemia" : "Hypoxemia"}`;
   }
 
   emrText += `
@@ -530,12 +500,6 @@ export function validateABGValues(values: Partial<ABGValues>): { valid: boolean;
     errors.hco3 = "HCO3 is required";
   } else if (values.hco3 < 1 || values.hco3 > 60) {
     errors.hco3 = "HCO3 must be between 1 and 60";
-  }
-
-  if (values.paO2 === undefined || values.paO2 === null || isNaN(values.paO2)) {
-    errors.paO2 = "PaO2 is required";
-  } else if (values.paO2 < 20 || values.paO2 > 600) {
-    errors.paO2 = "PaO2 must be between 20 and 600";
   }
 
   if (values.sodium !== undefined && !isNaN(values.sodium) && (values.sodium < 100 || values.sodium > 180)) {
