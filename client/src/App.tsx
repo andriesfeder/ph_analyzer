@@ -6,7 +6,6 @@ import Results from './pages/Results';
 import History from './pages/History';
 import Reference from './pages/Reference';
 import Settings from './pages/Settings';
-import Education from './pages/Education';
 
 export default function App() {
   return (
@@ -18,7 +17,6 @@ export default function App() {
           <Route path="/history" element={<History />} />
           <Route path="/reference" element={<Reference />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/education" element={<Education />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
