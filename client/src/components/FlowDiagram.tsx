@@ -93,12 +93,12 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
     }
   };
 
-  const compensationFormulas = useMemo(() => {
+  const secondaryResponseFormulas = useMemo(() => {
     if (!result.formulas) return [];
     return result.formulas.filter((f) => {
       const name = f.name.toLowerCase();
       return (
-        name.includes('compensation') ||
+        name.includes('secondary response') ||
         name.includes('winter') ||
         (f.isWithinExpectedRange !== undefined)
       );
@@ -282,9 +282,9 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
           <span className={styles.stageTitle}>Formula Selection</span>
         </div>
         <div className={styles.stageContent}>
-          {compensationFormulas.length > 0 ? (
+          {secondaryResponseFormulas.length > 0 ? (
             <div className={styles.formulaNodes}>
-              {compensationFormulas.map((formula, index) => renderFormulaNode(formula, index))}
+              {secondaryResponseFormulas.map((formula, index) => renderFormulaNode(formula, index))}
             </div>
           ) : (
             <div className={styles.noFormulas} style={{ color: colors.textSecondary }}>
@@ -302,7 +302,7 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
               </svg>
-              <span>No compensation formula needed for this disorder</span>
+              <span>No secondary response formula needed for this disorder</span>
             </div>
           )}
           {diagnosticFormulas.length > 0 && (
@@ -332,7 +332,7 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
           <div className={styles.stageNumber} style={{ backgroundColor: colors.warning }}>
             3
           </div>
-          <span className={styles.stageTitle}>Compensation Check</span>
+          <span className={styles.stageTitle}>Secondary Response Check</span>
         </div>
         <div className={styles.stageContent}>
           <div className={styles.expectationLanes}>
@@ -340,13 +340,13 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
               className={styles.expectationLane}
               style={{
                 borderColor:
-                  compensationFormulas.length > 0 &&
-                  compensationFormulas.some((f) => f.isWithinExpectedRange === true)
+                  secondaryResponseFormulas.length > 0 &&
+                  secondaryResponseFormulas.some((f) => f.isWithinExpectedRange === true)
                     ? colors.success
                     : colors.border,
                 opacity:
-                  compensationFormulas.length > 0 &&
-                  compensationFormulas.some((f) => f.isWithinExpectedRange === true)
+                  secondaryResponseFormulas.length > 0 &&
+                  secondaryResponseFormulas.some((f) => f.isWithinExpectedRange === true)
                     ? 1
                     : 0.5,
               }}
@@ -368,9 +368,9 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
                 <span style={{ color: colors.success }}>Expected</span>
               </div>
               <div className={styles.laneContent}>
-                {compensationFormulas.filter((f) => f.isWithinExpectedRange === true).length >
+                {secondaryResponseFormulas.filter((f) => f.isWithinExpectedRange === true).length >
                 0 ? (
-                  <span>Compensation is appropriate</span>
+                  <span>Secondary response is appropriate</span>
                 ) : (
                   <span style={{ color: colors.textSecondary }}>-</span>
                 )}
@@ -380,13 +380,13 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
               className={styles.expectationLane}
               style={{
                 borderColor:
-                  compensationFormulas.length > 0 &&
-                  compensationFormulas.some((f) => f.isWithinExpectedRange === false)
+                  secondaryResponseFormulas.length > 0 &&
+                  secondaryResponseFormulas.some((f) => f.isWithinExpectedRange === false)
                     ? colors.warning
                     : colors.border,
                 opacity:
-                  compensationFormulas.length > 0 &&
-                  compensationFormulas.some((f) => f.isWithinExpectedRange === false)
+                  secondaryResponseFormulas.length > 0 &&
+                  secondaryResponseFormulas.some((f) => f.isWithinExpectedRange === false)
                     ? 1
                     : 0.5,
               }}
@@ -409,7 +409,7 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
                 <span style={{ color: colors.warning }}>Not Expected</span>
               </div>
               <div className={styles.laneContent}>
-                {compensationFormulas.filter((f) => f.isWithinExpectedRange === false).length >
+                {secondaryResponseFormulas.filter((f) => f.isWithinExpectedRange === false).length >
                 0 ? (
                   <span>Mixed disorder likely</span>
                 ) : (
@@ -418,9 +418,9 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
               </div>
             </div>
           </div>
-          {compensationFormulas.length === 0 && (
+          {secondaryResponseFormulas.length === 0 && (
             <div className={styles.noCompensation} style={{ color: colors.textSecondary }}>
-              Compensation analysis not applicable for this disorder type
+              Secondary response analysis not applicable for this disorder type
             </div>
           )}
         </div>
@@ -489,21 +489,13 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
                 </span>
               </div>
               <div className={styles.diagnosisRow}>
-                <span style={{ color: colors.textSecondary }}>Compensation:</span>
+                <span style={{ color: colors.textSecondary }}>Secondary Response:</span>
                 <span>
-                  {result.compensation === 'n/a'
+                  {result.secondaryResponse === 'n/a'
                     ? 'N/A'
-                    : result.compensation.charAt(0).toUpperCase() + result.compensation.slice(1)}
+                    : result.secondaryResponse.charAt(0).toUpperCase() + result.secondaryResponse.slice(1)}
                 </span>
               </div>
-              {result.oxygenStatus !== 'normal' && (
-                <div className={styles.diagnosisRow}>
-                  <span style={{ color: colors.textSecondary }}>Oxygenation:</span>
-                  <span style={{ color: colors.error }}>
-                    {result.oxygenStatus === 'severe_hypoxemia' ? 'Severe Hypoxemia' : 'Hypoxemia'}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
         </div>

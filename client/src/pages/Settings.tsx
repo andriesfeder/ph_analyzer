@@ -141,7 +141,7 @@ export default function Settings() {
             </p>
             <ul className={styles.referenceList}>
               <li style={{ color: colors.textSecondary }}>Winter's Formula for metabolic acidosis</li>
-              <li style={{ color: colors.textSecondary }}>Standard compensation equations</li>
+              <li style={{ color: colors.textSecondary }}>Standard secondary response equations</li>
               <li style={{ color: colors.textSecondary }}>Clinical interpretation guidelines</li>
             </ul>
           </div>

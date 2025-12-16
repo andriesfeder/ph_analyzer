@@ -55,7 +55,7 @@ export default function Reference() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
             </svg>
-            <h3>Compensation Formulas</h3>
+            <h3>Secondary Response Formulas</h3>
           </div>
           <div className={styles.formulaList}>
             <FormulaItem 
@@ -67,12 +67,20 @@ export default function Reference() {
               formula="Expected PaCO2 = 40 + 0.7 x (HCO3 - 24)"
             />
             <FormulaItem 
-              title="Chronic Respiratory Acidosis"
-              formula="Expected HCO3 = 24 + 0.35 x (PaCO2 - 40)"
+              title="Acute Respiratory Acidosis"
+              formula="HCO3 increases 1 mEq/L per 10 mmHg PCO2 rise"
             />
             <FormulaItem 
-              title="Chronic Respiratory Alkalosis"
-              formula="Expected HCO3 = 24 - 0.5 x (40 - PaCO2)"
+              title="Chronic Respiratory Acidosis (>24-48h)"
+              formula="HCO3 increases 3.5 mEq/L per 10 mmHg PCO2 rise"
+            />
+            <FormulaItem 
+              title="Acute Respiratory Alkalosis"
+              formula="HCO3 decreases 2 mEq/L per 10 mmHg PCO2 fall"
+            />
+            <FormulaItem 
+              title="Chronic Respiratory Alkalosis (>24-48h)"
+              formula="HCO3 decreases 5 mEq/L per 10 mmHg PCO2 fall"
             />
           </div>
         </section>

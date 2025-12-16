@@ -5,6 +5,7 @@ export interface ABGValues {
   sodium?: number;
   chloride?: number;
   albumin?: number;
+  isChronicRespiratory?: boolean;
 }
 
 export interface AnionGapResult {
@@ -45,7 +46,7 @@ export interface ABGResult {
   albumin?: number;
   primaryDisorder: string;
   primaryType: "respiratory" | "metabolic" | "normal";
-  compensation: "none" | "partial" | "complete" | "n/a";
+  secondaryResponse: "none" | "partial" | "complete" | "n/a";
   isMixed: boolean;
   interpretation: string;
   status: "acidosis" | "alkalosis" | "normal";
@@ -165,11 +166,11 @@ export function calculateDeltaRatio(anionGap: number, hco3: number): DeltaRatioR
 }
 
 export function analyzeABG(values: ABGValues): ABGResult {
-  const { pH, paCO2, hco3, sodium, chloride, albumin } = values;
+  const { pH, paCO2, hco3, sodium, chloride, albumin, isChronicRespiratory = false } = values;
 
   let primaryDisorder = "";
   let primaryType: "respiratory" | "metabolic" | "normal" = "normal";
-  let compensation: "none" | "partial" | "complete" | "n/a" = "n/a";
+  let secondaryResponse: "none" | "partial" | "complete" | "n/a" = "n/a";
   let isMixed = false;
   let interpretation = "";
   let status: "acidosis" | "alkalosis" | "normal" = "normal";
@@ -187,7 +188,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
       ...values, 
       primaryDisorder, 
       primaryType, 
-      compensation, 
+      secondaryResponse, 
       isMixed, 
       interpretation, 
       status,
@@ -197,42 +198,68 @@ export function analyzeABG(values: ABGValues): ABGResult {
   if (pHStatus === "low") {
     status = "acidosis";
 
-    if (paCO2Status === "high" && hco3Status === "normal") {
-      primaryDisorder = "Acute Respiratory Acidosis";
+    if (paCO2Status === "high") {
       primaryType = "respiratory";
-      compensation = "none";
-      interpretation = "Elevated PaCO2 with normal HCO3 indicates acute respiratory acidosis without metabolic compensation. This suggests acute hypoventilation.";
-    } else if (paCO2Status === "high" && hco3Status === "high") {
-      primaryDisorder = "Chronic Respiratory Acidosis";
-      primaryType = "respiratory";
-      const expectedHCO3 = 24 + 0.35 * (paCO2 - 40);
-      const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
-      formulas.push({
-        name: "Chronic Respiratory Acidosis Compensation",
-        formula: "Expected HCO3 = 24 + 0.35 x (PaCO2 - 40)",
-        calculation: `24 + 0.35 x (${paCO2} - 40) = 24 + 0.35 x ${paCO2 - 40}`,
-        result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
-        interpretation: `Actual HCO3 = ${hco3} mEq/L`,
-        isWithinExpectedRange: isHCO3WithinRange,
-        expectedValue: expectedHCO3,
-        expectedMin: expectedHCO3 - 2,
-        expectedMax: expectedHCO3 + 2,
-        actualValue: hco3
-      });
-      if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
-        compensation = "partial";
-        interpretation = "Elevated PaCO2 with appropriately elevated HCO3 suggests chronic respiratory acidosis with metabolic compensation. This indicates chronic hypoventilation (e.g., COPD, obesity hypoventilation).";
-      } else if (hco3 > expectedHCO3 + 2) {
-        isMixed = true;
-        primaryDisorder = "Mixed Respiratory Acidosis + Metabolic Alkalosis";
-        interpretation = "HCO3 is higher than expected for chronic respiratory compensation, suggesting a concurrent metabolic alkalosis.";
+      const paCO2Change = paCO2 - 40;
+      
+      if (isChronicRespiratory) {
+        primaryDisorder = "Chronic Respiratory Acidosis";
+        const expectedHCO3 = 24 + 3.5 * (paCO2Change / 10);
+        const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
+        formulas.push({
+          name: "Chronic Respiratory Acidosis Secondary Response",
+          formula: "Expected HCO3 = 24 + 3.5 x (PCO2 change / 10)",
+          calculation: `24 + 3.5 x (${paCO2Change.toFixed(0)} / 10) = 24 + ${(3.5 * paCO2Change / 10).toFixed(1)}`,
+          result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+          interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+          isWithinExpectedRange: isHCO3WithinRange,
+          expectedValue: expectedHCO3,
+          expectedMin: expectedHCO3 - 2,
+          expectedMax: expectedHCO3 + 2,
+          actualValue: hco3
+        });
+        if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
+          secondaryResponse = "partial";
+          interpretation = "Elevated PaCO2 with appropriately elevated HCO3 suggests chronic respiratory acidosis (>24-48h) with appropriate secondary response. This indicates chronic hypoventilation (e.g., COPD, obesity hypoventilation).";
+        } else if (hco3 > expectedHCO3 + 2) {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Acidosis + Metabolic Alkalosis";
+          interpretation = "HCO3 is higher than expected for chronic respiratory secondary response, suggesting a concurrent metabolic alkalosis.";
+        } else {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Acidosis + Metabolic Acidosis";
+          interpretation = "HCO3 is lower than expected for chronic respiratory secondary response, suggesting a concurrent metabolic acidosis.";
+        }
+      } else {
+        primaryDisorder = "Acute Respiratory Acidosis";
+        const expectedHCO3 = 24 + 1 * (paCO2Change / 10);
+        const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
+        formulas.push({
+          name: "Acute Respiratory Acidosis Secondary Response",
+          formula: "Expected HCO3 = 24 + 1 x (PCO2 change / 10)",
+          calculation: `24 + 1 x (${paCO2Change.toFixed(0)} / 10) = 24 + ${(1 * paCO2Change / 10).toFixed(1)}`,
+          result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+          interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+          isWithinExpectedRange: isHCO3WithinRange,
+          expectedValue: expectedHCO3,
+          expectedMin: expectedHCO3 - 2,
+          expectedMax: expectedHCO3 + 2,
+          actualValue: hco3
+        });
+        if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
+          secondaryResponse = "partial";
+          interpretation = "Elevated PaCO2 with appropriately elevated HCO3 suggests acute respiratory acidosis with appropriate secondary response.";
+        } else if (hco3 > expectedHCO3 + 2) {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Acidosis + Metabolic Alkalosis";
+          interpretation = "HCO3 is higher than expected for acute respiratory secondary response, suggesting a concurrent metabolic alkalosis or chronic process.";
+        } else {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Acidosis + Metabolic Acidosis";
+          interpretation = "HCO3 is lower than expected for acute respiratory secondary response, suggesting a concurrent metabolic acidosis.";
+        }
       }
-    } else if (hco3Status === "low" && paCO2Status === "normal") {
-      primaryDisorder = "Acute Metabolic Acidosis";
-      primaryType = "metabolic";
-      compensation = "none";
-      interpretation = "Low HCO3 with normal PaCO2 indicates acute metabolic acidosis without respiratory compensation. Compensation is expected to develop within hours.";
-    } else if (hco3Status === "low" && paCO2Status === "low") {
+    } else if (hco3Status === "low") {
       primaryDisorder = "Metabolic Acidosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 1.5 * hco3 + 8;
@@ -250,8 +277,8 @@ export function analyzeABG(values: ABGValues): ABGResult {
         actualValue: paCO2
       });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
-        compensation = "partial";
-        interpretation = "Low HCO3 with appropriately low PaCO2 (Winter's formula) indicates metabolic acidosis with appropriate respiratory compensation.";
+        secondaryResponse = "partial";
+        interpretation = "Low HCO3 with appropriately low PaCO2 (Winter's formula) indicates metabolic acidosis with appropriate secondary response.";
       } else if (paCO2 < expectedPaCO2 - 2) {
         isMixed = true;
         primaryDisorder = "Mixed Metabolic Acidosis + Respiratory Alkalosis";
@@ -259,59 +286,80 @@ export function analyzeABG(values: ABGValues): ABGResult {
       } else {
         isMixed = true;
         primaryDisorder = "Mixed Metabolic Acidosis + Respiratory Acidosis";
-        interpretation = "PaCO2 is higher than expected by Winter's formula, indicating a concurrent respiratory acidosis.";
+        interpretation = "PaCO2 is higher than expected by Winter's formula, indicating inadequate respiratory secondary response or a concurrent respiratory acidosis.";
       }
-    } else if (paCO2Status === "high" && hco3Status === "low") {
-      isMixed = true;
-      primaryDisorder = "Mixed Respiratory + Metabolic Acidosis";
-      primaryType = "metabolic";
-      interpretation = "Both elevated PaCO2 and low HCO3 indicate a mixed respiratory and metabolic acidosis. This is a serious condition requiring immediate attention.";
     }
   } else if (pHStatus === "high") {
     status = "alkalosis";
 
-    if (paCO2Status === "low" && hco3Status === "normal") {
-      primaryDisorder = "Acute Respiratory Alkalosis";
+    if (paCO2Status === "low") {
       primaryType = "respiratory";
-      compensation = "none";
-      interpretation = "Low PaCO2 with normal HCO3 indicates acute respiratory alkalosis without metabolic compensation. This suggests acute hyperventilation.";
-    } else if (paCO2Status === "low" && hco3Status === "low") {
-      primaryDisorder = "Chronic Respiratory Alkalosis";
-      primaryType = "respiratory";
-      const expectedHCO3 = 24 - 0.5 * (40 - paCO2);
-      const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
-      formulas.push({
-        name: "Chronic Respiratory Alkalosis Compensation",
-        formula: "Expected HCO3 = 24 - 0.5 x (40 - PaCO2)",
-        calculation: `24 - 0.5 x (40 - ${paCO2}) = 24 - 0.5 x ${40 - paCO2}`,
-        result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
-        interpretation: `Actual HCO3 = ${hco3} mEq/L`,
-        isWithinExpectedRange: isHCO3WithinRange,
-        expectedValue: expectedHCO3,
-        expectedMin: expectedHCO3 - 2,
-        expectedMax: expectedHCO3 + 2,
-        actualValue: hco3
-      });
-      if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
-        compensation = "partial";
-        interpretation = "Low PaCO2 with appropriately low HCO3 suggests chronic respiratory alkalosis with metabolic compensation.";
-      } else if (hco3 < expectedHCO3 - 2) {
-        isMixed = true;
-        primaryDisorder = "Mixed Respiratory Alkalosis + Metabolic Acidosis";
-        interpretation = "HCO3 is lower than expected for chronic respiratory compensation, suggesting a concurrent metabolic acidosis.";
+      const paCO2Change = 40 - paCO2;
+      
+      if (isChronicRespiratory) {
+        primaryDisorder = "Chronic Respiratory Alkalosis";
+        const expectedHCO3 = 24 - 5 * (paCO2Change / 10);
+        const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
+        formulas.push({
+          name: "Chronic Respiratory Alkalosis Secondary Response",
+          formula: "Expected HCO3 = 24 - 5 x (PCO2 change / 10)",
+          calculation: `24 - 5 x (${paCO2Change.toFixed(0)} / 10) = 24 - ${(5 * paCO2Change / 10).toFixed(1)}`,
+          result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+          interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+          isWithinExpectedRange: isHCO3WithinRange,
+          expectedValue: expectedHCO3,
+          expectedMin: expectedHCO3 - 2,
+          expectedMax: expectedHCO3 + 2,
+          actualValue: hco3
+        });
+        if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
+          secondaryResponse = "partial";
+          interpretation = "Low PaCO2 with appropriately low HCO3 suggests chronic respiratory alkalosis (>24-48h) with appropriate secondary response.";
+        } else if (hco3 < expectedHCO3 - 2) {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Alkalosis + Metabolic Acidosis";
+          interpretation = "HCO3 is lower than expected for chronic respiratory secondary response, suggesting a concurrent metabolic acidosis.";
+        } else {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Alkalosis + Metabolic Alkalosis";
+          interpretation = "HCO3 is higher than expected for chronic respiratory secondary response, suggesting a concurrent metabolic alkalosis.";
+        }
+      } else {
+        primaryDisorder = "Acute Respiratory Alkalosis";
+        const expectedHCO3 = 24 - 2 * (paCO2Change / 10);
+        const isHCO3WithinRange = hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2;
+        formulas.push({
+          name: "Acute Respiratory Alkalosis Secondary Response",
+          formula: "Expected HCO3 = 24 - 2 x (PCO2 change / 10)",
+          calculation: `24 - 2 x (${paCO2Change.toFixed(0)} / 10) = 24 - ${(2 * paCO2Change / 10).toFixed(1)}`,
+          result: `Expected HCO3 = ${expectedHCO3.toFixed(1)} mEq/L (range: ${(expectedHCO3 - 2).toFixed(1)} - ${(expectedHCO3 + 2).toFixed(1)})`,
+          interpretation: `Actual HCO3 = ${hco3} mEq/L`,
+          isWithinExpectedRange: isHCO3WithinRange,
+          expectedValue: expectedHCO3,
+          expectedMin: expectedHCO3 - 2,
+          expectedMax: expectedHCO3 + 2,
+          actualValue: hco3
+        });
+        if (hco3 >= expectedHCO3 - 2 && hco3 <= expectedHCO3 + 2) {
+          secondaryResponse = "partial";
+          interpretation = "Low PaCO2 with appropriately normal/low HCO3 suggests acute respiratory alkalosis with appropriate secondary response.";
+        } else if (hco3 < expectedHCO3 - 2) {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Alkalosis + Metabolic Acidosis";
+          interpretation = "HCO3 is lower than expected for acute respiratory secondary response, suggesting a concurrent metabolic acidosis.";
+        } else {
+          isMixed = true;
+          primaryDisorder = "Mixed Respiratory Alkalosis + Metabolic Alkalosis";
+          interpretation = "HCO3 is higher than expected for acute respiratory secondary response, suggesting a concurrent metabolic alkalosis or chronic process.";
+        }
       }
-    } else if (hco3Status === "high" && paCO2Status === "normal") {
-      primaryDisorder = "Acute Metabolic Alkalosis";
-      primaryType = "metabolic";
-      compensation = "none";
-      interpretation = "High HCO3 with normal PaCO2 indicates acute metabolic alkalosis without respiratory compensation. Common causes include vomiting, diuretic use, or alkali administration.";
-    } else if (hco3Status === "high" && paCO2Status === "high") {
+    } else if (hco3Status === "high") {
       primaryDisorder = "Metabolic Alkalosis";
       primaryType = "metabolic";
       const expectedPaCO2 = 40 + 0.7 * (hco3 - 24);
       const isPaCO2WithinRange = paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2;
       formulas.push({
-        name: "Metabolic Alkalosis Compensation",
+        name: "Metabolic Alkalosis Secondary Response",
         formula: "Expected PaCO2 = 40 + 0.7 x (HCO3 - 24)",
         calculation: `40 + 0.7 x (${hco3} - 24) = 40 + 0.7 x ${hco3 - 24}`,
         result: `Expected PaCO2 = ${expectedPaCO2.toFixed(1)} mmHg (range: ${(expectedPaCO2 - 2).toFixed(1)} - ${(expectedPaCO2 + 2).toFixed(1)})`,
@@ -323,35 +371,30 @@ export function analyzeABG(values: ABGValues): ABGResult {
         actualValue: paCO2
       });
       if (paCO2 >= expectedPaCO2 - 2 && paCO2 <= expectedPaCO2 + 2) {
-        compensation = "partial";
-        interpretation = "High HCO3 with appropriately elevated PaCO2 indicates metabolic alkalosis with appropriate respiratory compensation.";
+        secondaryResponse = "partial";
+        interpretation = "High HCO3 with appropriately elevated PaCO2 indicates metabolic alkalosis with appropriate secondary response.";
       } else if (paCO2 > expectedPaCO2 + 2) {
         isMixed = true;
         primaryDisorder = "Mixed Metabolic Alkalosis + Respiratory Acidosis";
-        interpretation = "PaCO2 is higher than expected for metabolic compensation, indicating a concurrent respiratory acidosis.";
+        interpretation = "PaCO2 is higher than expected for metabolic secondary response, indicating a concurrent respiratory acidosis.";
       } else {
         isMixed = true;
         primaryDisorder = "Mixed Metabolic Alkalosis + Respiratory Alkalosis";
-        interpretation = "PaCO2 is lower than expected for metabolic compensation, indicating a concurrent respiratory alkalosis.";
+        interpretation = "PaCO2 is lower than expected for metabolic secondary response, indicating inadequate respiratory secondary response or a concurrent respiratory alkalosis.";
       }
-    } else if (paCO2Status === "low" && hco3Status === "high") {
-      isMixed = true;
-      primaryDisorder = "Mixed Respiratory + Metabolic Alkalosis";
-      primaryType = "metabolic";
-      interpretation = "Both low PaCO2 and high HCO3 indicate a mixed respiratory and metabolic alkalosis.";
     }
   } else {
     if (paCO2Status === "high" && hco3Status === "high") {
       isMixed = true;
       primaryDisorder = "Compensated Respiratory Acidosis or Mixed Disorder";
       primaryType = "respiratory";
-      compensation = "complete";
+      secondaryResponse = "complete";
       interpretation = "Normal pH with elevated PaCO2 and HCO3 suggests either fully compensated chronic respiratory acidosis or a mixed metabolic alkalosis with respiratory acidosis.";
     } else if (paCO2Status === "low" && hco3Status === "low") {
       isMixed = true;
       primaryDisorder = "Compensated Respiratory Alkalosis or Mixed Disorder";
       primaryType = "respiratory";
-      compensation = "complete";
+      secondaryResponse = "complete";
       interpretation = "Normal pH with low PaCO2 and HCO3 suggests either fully compensated chronic respiratory alkalosis or a mixed metabolic acidosis with respiratory alkalosis.";
     } else if (paCO2Status === "low" && hco3Status === "high") {
       isMixed = true;
@@ -416,7 +459,7 @@ export function analyzeABG(values: ABGValues): ABGResult {
     ...values,
     primaryDisorder: primaryDisorder || "Unable to Classify",
     primaryType,
-    compensation,
+    secondaryResponse,
     isMixed,
     interpretation: interpretation || "Unable to determine acid-base status. Please verify input values.",
     status,
@@ -458,7 +501,7 @@ ASSESSMENT:
   Primary Disorder: ${result.primaryDisorder}
   Type: ${result.primaryType.charAt(0).toUpperCase() + result.primaryType.slice(1)}
   Status: ${result.status.charAt(0).toUpperCase() + result.status.slice(1)}
-  Compensation: ${result.compensation === "n/a" ? "N/A" : result.compensation.charAt(0).toUpperCase() + result.compensation.slice(1)}`;
+  Secondary Response: ${result.secondaryResponse === "n/a" ? "N/A" : result.secondaryResponse.charAt(0).toUpperCase() + result.secondaryResponse.slice(1)}`;
 
   if (result.anionGap) {
     emrText += `

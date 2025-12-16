@@ -62,14 +62,14 @@ export default function Results() {
     }
   };
 
-  const getCompensationText = () => {
-    switch (result.compensation) {
+  const getSecondaryResponseText = () => {
+    switch (result.secondaryResponse) {
       case 'none':
-        return 'No compensation';
+        return 'No secondary response';
       case 'partial':
-        return 'Partial compensation';
+        return 'Partial secondary response';
       case 'complete':
-        return 'Complete compensation';
+        return 'Complete secondary response';
       default:
         return 'N/A';
     }
@@ -154,10 +154,10 @@ export default function Results() {
           </div>
         </Card>
 
-        <Card title="Compensation Status" accentColor={colors.secondary}>
+        <Card title="Secondary Response" accentColor={colors.secondary}>
           <div className={styles.resultRow}>
             <span style={{ color: colors.textSecondary, fontSize: 14 }}>Status</span>
-            <span style={{ fontWeight: 500 }}>{getCompensationText()}</span>
+            <span style={{ fontWeight: 500 }}>{getSecondaryResponseText()}</span>
           </div>
         </Card>
 
