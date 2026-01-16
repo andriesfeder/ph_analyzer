@@ -17,7 +17,6 @@ export default function Calculator() {
   const [sodium, setSodium] = useState('');
   const [chloride, setChloride] = useState('');
   const [showElectrolytes, setShowElectrolytes] = useState(false);
-  const [isChronicRespiratory, setIsChronicRespiratory] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [learnerMode, setLearnerModeState] = useState(getLearnerMode);
 
@@ -37,7 +36,6 @@ export default function Calculator() {
     setHCO3('');
     setSodium('');
     setChloride('');
-    setIsChronicRespiratory(false);
     setErrors({});
   }, []);
 
@@ -48,7 +46,6 @@ export default function Calculator() {
       hco3: parseFloat(hco3),
       sodium: sodium ? parseFloat(sodium) : undefined,
       chloride: chloride ? parseFloat(chloride) : undefined,
-      isChronicRespiratory,
     };
 
     const validation = validateABGValues(values);
@@ -62,7 +59,7 @@ export default function Calculator() {
     const result = analyzeABG(values);
     saveAnalysis(result);
     navigate('/results', { state: { result } });
-  }, [pH, paCO2, hco3, sodium, chloride, isChronicRespiratory, navigate]);
+  }, [pH, paCO2, hco3, sodium, chloride, navigate]);
 
   const hasAllValues = pH.length > 0 && paCO2.length > 0 && hco3.length > 0;
 
@@ -166,31 +163,6 @@ export default function Calculator() {
             />
           </div>
         )}
-
-        <div 
-          className={styles.learnerModeRow}
-          style={{ backgroundColor: colors.backgroundDefault }}
-          onClick={() => setIsChronicRespiratory(!isChronicRespiratory)}
-        >
-          <div className={styles.learnerModeInfo}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={isChronicRespiratory ? colors.warning : colors.textSecondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            <span style={{ color: isChronicRespiratory ? colors.warning : colors.textSecondary, fontWeight: 500 }}>
-              Chronic Respiratory ({'>'}24-48h)
-            </span>
-          </div>
-          <div 
-            className={styles.toggle} 
-            style={{ backgroundColor: isChronicRespiratory ? colors.warning : colors.border }}
-          >
-            <div 
-              className={styles.toggleKnob}
-              style={{ transform: isChronicRespiratory ? 'translateX(20px)' : 'translateX(0)' }}
-            />
-          </div>
-        </div>
 
         <div 
           className={styles.learnerModeRow}
