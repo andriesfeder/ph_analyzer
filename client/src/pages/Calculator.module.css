@@ -147,6 +147,23 @@
   display: block;
 }
 
+.footer {
+  text-align: center;
+  padding: var(--spacing-lg) var(--spacing-md);
+  font-size: 13px;
+  margin-top: var(--spacing-md);
+}
+
+.contactLink {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
 @media (min-width: 640px) {
   .inputsGrid {
     grid-template-columns: repeat(2, 1fr);

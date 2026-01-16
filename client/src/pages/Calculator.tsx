@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { ABGInput } from '../components/ABGInput';
 import { Button } from '../components/Button';
+import { ContactModal } from '../components/ContactModal';
 import { analyzeABG, validateABGValues } from '../lib/abgAnalyzer';
 import { saveAnalysis, getLearnerMode, setLearnerMode } from '../lib/storage';
 import styles from './Calculator.module.css';
@@ -19,6 +20,7 @@ export default function Calculator() {
   const [showElectrolytes, setShowElectrolytes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [learnerMode, setLearnerModeState] = useState(getLearnerMode);
+  const [showContactModal, setShowContactModal] = useState(false);
 
   useEffect(() => {
     setLearnerModeState(getLearnerMode());
@@ -200,6 +202,23 @@ export default function Calculator() {
           Analyze
         </Button>
       </div>
+
+      <footer className={styles.footer} style={{ color: colors.textSecondary }}>
+        <span>Made by Andries Feder.</span>
+        <span> Found a bug? </span>
+        <button 
+          className={styles.contactLink} 
+          style={{ color: colors.primary }}
+          onClick={() => setShowContactModal(true)}
+        >
+          Contact me.
+        </button>
+      </footer>
+
+      <ContactModal 
+        isOpen={showContactModal} 
+        onClose={() => setShowContactModal(false)} 
+      />
     </div>
   );
 }
