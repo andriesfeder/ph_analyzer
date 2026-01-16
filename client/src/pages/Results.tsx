@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { Card } from '../components/Card';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
 import { FlowDiagram } from '../components/FlowDiagram';
-import { ABGResult, getValueStatus, ANION_GAP_NORMAL, generateEMRText, FormulaInfo } from '../lib/abgAnalyzer';
+import { ABGResult, getValueStatus, ANION_GAP_NORMAL, generateEMRText, FormulaInfo, analyzeABG } from '../lib/abgAnalyzer';
 import { getLearnerMode } from '../lib/storage';
 import styles from './Results.module.css';
 
@@ -14,6 +14,7 @@ export default function Results() {
   const navigate = useNavigate();
   const { colors } = useTheme();
   const [learnerMode, setLearnerMode] = useState(getLearnerMode);
+  const [isChronicRespiratory, setIsChronicRespiratory] = useState(false);
 
   useEffect(() => {
     const checkLearnerMode = () => setLearnerMode(getLearnerMode());
@@ -21,11 +22,30 @@ export default function Results() {
     return () => window.removeEventListener('storage', checkLearnerMode);
   }, []);
 
-  const result = location.state?.result as ABGResult | undefined;
+  const initialResult = location.state?.result as ABGResult | undefined;
+
+  const result = useMemo(() => {
+    if (!initialResult) return undefined;
+    
+    if (initialResult.primaryType === 'respiratory') {
+      return analyzeABG({
+        pH: initialResult.pH,
+        paCO2: initialResult.paCO2,
+        hco3: initialResult.hco3,
+        sodium: initialResult.sodium,
+        chloride: initialResult.chloride,
+        albumin: initialResult.albumin,
+        isChronicRespiratory,
+      });
+    }
+    return initialResult;
+  }, [initialResult, isChronicRespiratory]);
 
   if (!result) {
     return <Navigate to="/" replace />;
   }
+  
+  const showChronicToggle = result.primaryType === 'respiratory';
 
   const handleExportEMR = async () => {
     const emrText = generateEMRText(result);
@@ -152,6 +172,31 @@ export default function Results() {
               text={result.primaryType.charAt(0).toUpperCase() + result.primaryType.slice(1)}
             />
           </div>
+          {showChronicToggle && (
+            <div 
+              className={styles.chronicToggleRow}
+              onClick={() => setIsChronicRespiratory(!isChronicRespiratory)}
+            >
+              <div className={styles.chronicToggleInfo}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={isChronicRespiratory ? colors.warning : colors.textSecondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span style={{ color: isChronicRespiratory ? colors.warning : colors.textSecondary, fontWeight: 500 }}>
+                  {isChronicRespiratory ? 'Chronic' : 'Acute'} ({isChronicRespiratory ? '>24-48h' : '<24h'})
+                </span>
+              </div>
+              <div 
+                className={styles.chronicToggle} 
+                style={{ backgroundColor: isChronicRespiratory ? colors.warning : colors.border }}
+              >
+                <div 
+                  className={styles.chronicToggleKnob}
+                  style={{ transform: isChronicRespiratory ? 'translateX(20px)' : 'translateX(0)' }}
+                />
+              </div>
+            </div>
+          )}
         </Card>
 
         <Card title="Secondary Response" accentColor={colors.secondary}>
