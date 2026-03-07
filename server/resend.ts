@@ -44,7 +44,7 @@ export async function sendContactEmail(message: string, userEmail?: string) {
   
   const result = await client.emails.send({
     from: fromEmail,
-    to: 'andries.feder@gmail.com',
+    to: 'andries.feder@med.uvm.edu',
     subject: 'ABG Analyzer - Bug Report / Contact',
     html: `
       <h2>Contact Form Submission</h2>
