@@ -42,6 +42,8 @@ export async function getResendClient() {
 export async function sendContactEmail(message: string, userEmail?: string) {
   const { client, fromEmail } = await getResendClient();
   
+  console.log(`Resend: sending from="${fromEmail}" to="andries.feder@med.uvm.edu"`);
+  
   const result = await client.emails.send({
     from: fromEmail,
     to: 'andries.feder@med.uvm.edu',
@@ -53,6 +55,8 @@ export async function sendContactEmail(message: string, userEmail?: string) {
       <p>${message.replace(/\n/g, '<br>')}</p>
     `
   });
+  
+  console.log('Resend response:', JSON.stringify(result));
   
   return result;
 }
