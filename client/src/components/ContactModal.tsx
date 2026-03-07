@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTheme } from '../hooks/useTheme';
 import { Button } from './Button';
 import styles from './ContactModal.module.css';
@@ -8,17 +8,49 @@ interface ContactModalProps {
   onClose: () => void;
 }
 
+function generateCaptcha() {
+  const a = Math.floor(Math.random() * 10) + 1;
+  const b = Math.floor(Math.random() * 10) + 1;
+  return { question: `${a} + ${b}`, answer: a + b };
+}
+
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const { colors } = useTheme();
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
+  const [captcha, setCaptcha] = useState(generateCaptcha);
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaError, setCaptchaError] = useState(false);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+
+  const resetForm = useCallback(() => {
+    setMessage('');
+    setEmail('');
+    setCaptchaInput('');
+    setCaptchaError(false);
+    setCaptcha(generateCaptcha());
+    setStatus('idle');
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      resetForm();
+    }
+  }, [isOpen, resetForm]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
     if (!message.trim()) return;
+
+    if (parseInt(captchaInput, 10) !== captcha.answer) {
+      setCaptchaError(true);
+      setCaptcha(generateCaptcha());
+      setCaptchaInput('');
+      return;
+    }
     
+    setCaptchaError(false);
     setStatus('sending');
     try {
       const response = await fetch('/api/contact', {
@@ -30,9 +62,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
       if (response.ok) {
         setStatus('success');
         setTimeout(() => {
-          setMessage('');
-          setEmail('');
-          setStatus('idle');
+          resetForm();
           onClose();
         }, 2000);
       } else {
@@ -94,6 +124,25 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               />
             </div>
             
+            <div className={styles.field}>
+              <label style={{ color: colors.textSecondary }}>
+                What is {captcha.question}?
+              </label>
+              <input
+                type="number"
+                value={captchaInput}
+                onChange={(e) => { setCaptchaInput(e.target.value); setCaptchaError(false); }}
+                placeholder="Your answer"
+                className={styles.input}
+                style={{ backgroundColor: colors.backgroundSecondary, color: colors.text, borderColor: captchaError ? colors.error : colors.border }}
+              />
+              {captchaError && (
+                <p className={styles.errorText} style={{ color: colors.error, marginTop: 4, marginBottom: 0 }}>
+                  Incorrect answer. Please try again.
+                </p>
+              )}
+            </div>
+
             {status === 'error' && (
               <p className={styles.errorText} style={{ color: colors.error }}>
                 Failed to send. Please try again.
@@ -102,7 +151,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             
             <Button 
               onClick={handleSubmit} 
-              disabled={!message.trim() || status === 'sending'}
+              disabled={!message.trim() || !captchaInput.trim() || status === 'sending'}
               fullWidth
             >
               {status === 'sending' ? 'Sending...' : 'Send Message'}
