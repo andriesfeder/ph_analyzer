@@ -175,11 +175,12 @@ function setupErrorHandler(app: express.Application) {
     },
   );
 
-  if (port !== 8081) {
+  const previewPort = 8081;
+  if (port !== previewPort) {
     const http = await import("http");
     const previewServer = http.createServer(app);
-    previewServer.listen(8081, "0.0.0.0", () => {
-      log(`Preview mirror running on port 8081`);
+    previewServer.listen(previewPort, "0.0.0.0", () => {
+      log(`Preview server running on port ${previewPort}`);
     });
   }
 })();
