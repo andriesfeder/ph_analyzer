@@ -83,14 +83,15 @@ Toggle in Settings to enable educational features:
 
 ### Running the App
 ```bash
-npm run all:dev
+npm run dev
 ```
 
 The Express server runs on port 5000 and serves the Vite-built frontend.
 
 ### Building for Production
 ```bash
-npm run expo:static:build
+npm run build
+npm run server:build
 npm run server:prod
 ```
 
@@ -107,9 +108,3 @@ Medical-professional theme with:
 - Supports system light/dark mode
 - Learner mode toggle for educational features
 - No authentication required - single-user utility tool
-
-## Recent Changes
-- Converted from Expo/React Native to Vite web-only app (December 2024)
-- Added Diagnostic Flow Diagram for learner mode
-- Full ABG analysis with compensation detection
-- Reference guide with normal ranges and formulas

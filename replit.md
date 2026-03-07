@@ -2,7 +2,7 @@
 
 ## Overview
 
-ABG Analyzer is a clinical mobile/web application for evaluating patient acid-base status from arterial blood gas (ABG) values. The app helps clinicians quickly analyze ABG results to determine primary acid-base disorders (acidosis vs alkalosis), disorder type (respiratory vs metabolic), compensation status, mixed disorder detection, and clinical interpretation guidance.
+ABG Analyzer is a clinical web application for evaluating patient acid-base status from arterial blood gas (ABG) values. The app helps clinicians quickly analyze ABG results to determine primary acid-base disorders (acidosis vs alkalosis), disorder type (respiratory vs metabolic), compensation status, mixed disorder detection, and clinical interpretation guidance.
 
 This is a single-user clinical utility tool designed for immediate calculations without authentication requirements.
 
@@ -47,12 +47,9 @@ The app uses a stack-only navigation pattern optimized for clinical speed:
 - **Current Usage**: Basic user schema exists but authentication is not implemented per design requirements
 
 ### Build System
-- **Development**: Vite dev server for frontend, tsx for backend
-- **Production**: Vite builds to `dist/` folder, esbuild compiles server to `server_dist/`
-- **Scripts**:
-  - `npm run all:dev` - Run both Expo and server in development
-  - `npm run expo:static:build` - Build web app for production
-  - `npm run server:prod` - Run production server
+- **Development**: `npm run dev` — Vite dev server for frontend, tsx for backend
+- **Production Build**: `npm run build` — Vite builds client to `dist/`, then `npm run server:build` compiles server to `server_dist/`
+- **Production Server**: `npm run server:prod` — runs the compiled server
 
 ## External Dependencies
 
@@ -70,12 +67,9 @@ The app uses a stack-only navigation pattern optimized for clinical speed:
 ### Backend
 - **Express 4.x** for HTTP server
 - **http-proxy-middleware** for development proxying
+- **Resend** for contact form email delivery
 
 ### Build Tools
 - **Vite 7.x** with React plugin for frontend bundling
 - **esbuild** for server compilation
 - **tsx** for TypeScript execution in development
-
-### Mobile/Expo (Available but not primary)
-- Expo SDK 54 with various Expo modules configured
-- React Native and related navigation libraries present for potential mobile builds
