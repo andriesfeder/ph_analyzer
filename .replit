@@ -42,17 +42,17 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Start dev servers"
+args = "Start application"
 
 [[workflows.workflow]]
-name = "Start dev servers"
+name = "Start application"
 author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npm run server:dev"
 waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
 
