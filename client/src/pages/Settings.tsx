@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../hooks/useTheme';
 import { getLearnerMode, setLearnerMode } from '../lib/storage';
+import { ContactModal } from '../components/ContactModal';
 import styles from './Settings.module.css';
 
 export default function Settings() {
   const { theme, toggleTheme, colors } = useTheme();
   const [learnerMode, setLearnerModeState] = useState(getLearnerMode);
+  const [showContact, setShowContact] = useState(false);
 
   useEffect(() => {
     setLearnerMode(learnerMode);
@@ -13,10 +15,6 @@ export default function Settings() {
 
   const handleToggleLearnerMode = () => {
     setLearnerModeState(!learnerMode);
-  };
-
-  const handleEmailSupport = () => {
-    window.location.href = 'mailto:support@abganalyzer.app?subject=ABG Analyzer Feedback';
   };
 
   return (
@@ -101,7 +99,7 @@ export default function Settings() {
             </div>
             <span style={{ color: colors.textSecondary, fontSize: 14 }}>1.0.0</span>
           </div>
-          <div className={styles.row} style={{ borderColor: colors.border }} onClick={handleEmailSupport}>
+          <div className={styles.row} style={{ borderColor: colors.border }} onClick={() => setShowContact(true)}>
             <div className={styles.iconContainer} style={{ backgroundColor: colors.primary + '1A' }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
@@ -147,6 +145,7 @@ export default function Settings() {
           </div>
         </section>
       </div>
+      <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
     </div>
   );
 }
