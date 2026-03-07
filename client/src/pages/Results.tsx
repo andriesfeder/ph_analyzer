@@ -328,17 +328,17 @@ export default function Results() {
             </Card>
           </div>
         )}
-      </div>
 
-      <div className={styles.feedbackLink}>
-        <span style={{ color: colors.textSecondary }}>Find a bug? Have feedback? </span>
-        <button 
-          className={styles.feedbackButton}
-          style={{ color: colors.primary }}
-          onClick={() => setShowContact(true)}
-        >
-          Let us know
-        </button>
+        <div className={styles.feedbackLink}>
+          <span style={{ color: colors.textSecondary }}>Find a bug? Have feedback? </span>
+          <button 
+            className={styles.feedbackButton}
+            style={{ color: colors.primary }}
+            onClick={() => setShowContact(true)}
+          >
+            Let us know
+          </button>
+        </div>
       </div>
 
       <div className={styles.buttonContainer}>
