@@ -201,6 +201,23 @@
   line-height: 1.6;
 }
 
+.feedbackLink {
+  text-align: center;
+  padding: var(--spacing-lg) 0;
+  font-size: 14px;
+}
+
+.feedbackButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 0;
+}
+
 .buttonContainer {
   position: fixed;
   bottom: 0;

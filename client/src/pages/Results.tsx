@@ -5,6 +5,7 @@ import { Card } from '../components/Card';
 import { StatusBadge } from '../components/StatusBadge';
 import { Button } from '../components/Button';
 import { FlowDiagram } from '../components/FlowDiagram';
+import { ContactModal } from '../components/ContactModal';
 import { ABGResult, getValueStatus, ANION_GAP_NORMAL, generateEMRText, FormulaInfo, analyzeABG } from '../lib/abgAnalyzer';
 import { getLearnerMode } from '../lib/storage';
 import styles from './Results.module.css';
@@ -15,6 +16,7 @@ export default function Results() {
   const { colors } = useTheme();
   const [learnerMode, setLearnerMode] = useState(getLearnerMode);
   const [isChronicRespiratory, setIsChronicRespiratory] = useState(false);
+  const [showContact, setShowContact] = useState(false);
 
   useEffect(() => {
     const checkLearnerMode = () => setLearnerMode(getLearnerMode());
@@ -328,6 +330,17 @@ export default function Results() {
         )}
       </div>
 
+      <div className={styles.feedbackLink}>
+        <span style={{ color: colors.textSecondary }}>Find a bug? Have feedback? </span>
+        <button 
+          className={styles.feedbackButton}
+          style={{ color: colors.primary }}
+          onClick={() => setShowContact(true)}
+        >
+          Let us know
+        </button>
+      </div>
+
       <div className={styles.buttonContainer}>
         <Button variant="outline" onClick={handleExportEMR} fullWidth icon={
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -346,6 +359,8 @@ export default function Results() {
           New Calculation
         </Button>
       </div>
+
+      <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
     </div>
   );
 }
