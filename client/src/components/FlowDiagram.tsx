@@ -242,25 +242,34 @@ export function FlowDiagram({ result }: FlowDiagramProps) {
                     className={styles.rangeBarTrack}
                     style={{ backgroundColor: `${colors.border}` }}
                   />
-                  <div
-                    className={styles.rangeBarNormal}
-                    style={{ backgroundColor: `${colors.success}40` }}
-                  />
-                  <div
-                    className={styles.rangeBarMarker}
-                    style={{
-                      backgroundColor: getStatusColor(chip.status),
-                      left: `${Math.min(
-                        100,
-                        Math.max(
-                          0,
-                          ((chip.value - chip.normalMin * 0.8) /
-                            (chip.normalMax * 1.2 - chip.normalMin * 0.8)) *
-                            100
-                        )
-                      )}%`,
-                    }}
-                  />
+                  {(() => {
+                    const normalWidth = chip.normalMax - chip.normalMin || 1;
+                    const rangeMin = chip.normalMin - normalWidth;
+                    const rangeMax = chip.normalMax + normalWidth;
+                    const rangeSpan = rangeMax - rangeMin;
+                    const normalLeftPct = ((chip.normalMin - rangeMin) / rangeSpan) * 100;
+                    const normalWidthPct = ((chip.normalMax - chip.normalMin) / rangeSpan) * 100;
+                    const markerPct = Math.min(100, Math.max(0, ((chip.value - rangeMin) / rangeSpan) * 100));
+                    return (
+                      <>
+                        <div
+                          className={styles.rangeBarNormal}
+                          style={{
+                            backgroundColor: `${colors.success}40`,
+                            left: `${normalLeftPct}%`,
+                            width: `${normalWidthPct}%`,
+                          }}
+                        />
+                        <div
+                          className={styles.rangeBarMarker}
+                          style={{
+                            backgroundColor: getStatusColor(chip.status),
+                            left: `${markerPct}%`,
+                          }}
+                        />
+                      </>
+                    );
+                  })()}
                 </div>
                 <div className={styles.rangeLabels} style={{ color: colors.textSecondary }}>
                   <span>{chip.normalMin}</span>
