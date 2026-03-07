@@ -12,7 +12,7 @@ async function getCredentials() {
     : null;
 
   if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+    throw new Error('X-Replit-Token not found for repl/depl');
   }
 
   connectionSettings = await fetch(
@@ -20,7 +20,7 @@ async function getCredentials() {
     {
       headers: {
         'Accept': 'application/json',
-        'X_REPLIT_TOKEN': xReplitToken
+        'X-Replit-Token': xReplitToken
       }
     }
   ).then(res => res.json()).then(data => data.items?.[0]);
@@ -31,7 +31,8 @@ async function getCredentials() {
   return { apiKey: connectionSettings.settings.api_key, fromEmail: connectionSettings.settings.from_email };
 }
 
-export async function getResendClient() {
+// WARNING: Never cache this client.
+export async function getUncachableResendClient() {
   const { apiKey, fromEmail } = await getCredentials();
   return {
     client: new Resend(apiKey),
@@ -40,14 +41,16 @@ export async function getResendClient() {
 }
 
 export async function sendContactEmail(message: string, userEmail?: string) {
-  const { client, fromEmail } = await getResendClient();
+  const { client, fromEmail } = await getUncachableResendClient();
   
-  console.log(`Resend: sending from="${fromEmail}" to="andries.feder@med.uvm.edu"`);
+  const senderEmail = fromEmail || 'onboarding@resend.dev';
+  console.log(`Resend: sending from="${senderEmail}" to="andries.feder@med.uvm.edu"`);
   
   const result = await client.emails.send({
-    from: fromEmail,
+    from: senderEmail,
     to: 'andries.feder@med.uvm.edu',
     subject: 'ABG Analyzer - Bug Report / Contact',
+    replyTo: userEmail || undefined,
     html: `
       <h2>Contact Form Submission</h2>
       <p><strong>From:</strong> ${userEmail || 'Anonymous'}</p>
@@ -57,6 +60,10 @@ export async function sendContactEmail(message: string, userEmail?: string) {
   });
   
   console.log('Resend response:', JSON.stringify(result));
+  
+  if (result.error) {
+    throw new Error(result.error.message || 'Failed to send email');
+  }
   
   return result;
 }
